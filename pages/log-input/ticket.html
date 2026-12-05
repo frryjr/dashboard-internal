@@ -7,111 +7,231 @@
   <link rel="stylesheet" href="../../assets/css/style.css" />
 </head>
 <body>
-  <main class="main">
-    <div class="content">
-      <div class="noc-wrap">
-        <div id="alertBox" class="alert"></div>
+  <main class="noc-wrap">
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert" style="display: none;"></div>
 
-        <div class="noc-header">
-          <div class="noc-title">
-            <h2>Ticket CTS / IPDM</h2>
-            <span>Log & monitoring tiket gangguan NOC</span>
-          </div>
-          <div class="sub-toggle">
-            <button type="button" class="sub-btn active" id="btnModeNew" onclick="setTicketMode('new')">+ Buat Baru</button>
-            <button type="button" class="sub-btn" id="btnModeUpdate" onclick="setTicketMode('update')">Update / Close</button>
+    <!-- Mode Switcher -->
+    <div class="noc-tabs">
+      <button type="button" id="btnModeNew" class="noc-tab active" onclick="setTicketMode('new')">
+        Input Ticket Baru
+      </button>
+      <button type="button" id="btnModeUpdate" class="noc-tab" onclick="setTicketMode('update')">
+        Update / Close Ticket
+      </button>
+    </div>
+
+    <!-- Quick Paste Broadcast -->
+    <section class="noc-card noc-paste-card">
+      <div class="noc-card-head">
+        <h3>Quick Paste Broadcast</h3>
+        <button type="button" class="btn-ghost" onclick="clearPaste()">Clear</button>
+      </div>
+      <textarea
+        id="quickPaste"
+        rows="4"
+        placeholder="Paste teks broadcast CTS/IPDM di sini (otomatis mengisi form sesuai mode aktif)..."
+        oninput="parseBroadcast(this.value)"
+      ></textarea>
+    </section>
+
+    <!-- FORM 1: INPUT TICKET BARU -->
+    <form id="formNewTicket" class="noc-card" onsubmit="handleNewTicket(event)">
+      <div class="noc-card-head">
+        <h3>Form Ticket Baru</h3>
+      </div>
+
+      <div class="noc-grid-2">
+        <div class="noc-field">
+          <label for="t_number">Ticket Number *</label>
+          <input type="text" id="t_number" required placeholder="Contoh: INC0000123456" />
+        </div>
+
+        <div class="noc-field">
+          <label for="t_severity">Severity</label>
+          <select id="t_severity" class="sev-MINOR" onchange="syncBadge(this, 'sev-')">
+            <option value="MINOR">MINOR</option>
+            <option value="MAJOR">MAJOR</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="noc-field">
+        <label for="t_impact">Service Impact *</label>
+        <input type="text" id="t_impact" required placeholder="Service Impact | KPI Impact | APN" />
+      </div>
+
+      <div class="noc-grid-3">
+        <div class="noc-field">
+          <label for="t_type">Ticket Type</label>
+          <select id="t_type">
+            <option value="Alarm/Event">Alarm/Event</option>
+            <option value="Customer Complain">Customer Complain</option>
+            <option value="Proactive">Proactive</option>
+          </select>
+        </div>
+
+        <div class="noc-field">
+          <label for="t_service">Service Type</label>
+          <select id="t_service">
+            <option value="APN">APN</option>
+            <option value="CloudX">CloudX</option>
+            <option value="Direct Peering">Direct Peering</option>
+            <option value="GBR">GBR</option>
+            <option value="IAAS">IAAS</option>
+            <option value="Private Core">Private Core</option>
+            <option value="MICS">MICS</option>
+            <option value="SBC">SBC</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="noc-field">
+          <label for="t_shift">Shift</label>
+          <select id="t_shift">
+            <option value="Pagi">Pagi (06:30 - 18:30)</option>
+            <option value="Malam">Malam (18:30 - 06:30)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="noc-grid-3">
+        <div class="noc-field">
+          <label for="t_start">Start Time *</label>
+          <div class="noc-input-group">
+            <input type="datetime-local" id="t_start" required />
+            <button type="button" class="btn-now" onclick="fillNow('t_start')">Sekarang</button>
           </div>
         </div>
 
-        <div class="paste-box">
-          <label for="quickPaste">
-            <span>⚡ Quick Paste Broadcast (Auto-Fill)</span>
-            <button type="button" class="btn-clear-paste" onclick="clearPaste()">Bersihkan</button>
-          </label>
-          <textarea id="quickPaste" oninput="parseBroadcast(this.value)" placeholder="Tempel teks broadcast di sini (Ticket ID : ... Service Impact : ...). Form otomatis terisi!"></textarea>
+        <div class="noc-field">
+          <label for="t_ne">NE</label>
+          <input type="text" id="t_ne" placeholder="Nama Network Element" />
         </div>
 
-        <div class="noc-card">
-          <!-- Form Tiket Baru -->
-          <form id="formNewTicket" onsubmit="handleNewTicket(event)">
-            <div class="form-section-label">Identitas Tiket</div>
-            <div class="grid-3">
-              <div class="form-group col-span-2">
-                <label>Ticket Number <span class="req">*</span></label>
-                <input type="text" id="t_number" required placeholder="SM-20261202-00000585">
-              </div>
-              <div class="form-group">
-                <label>Severity <span class="req">*</span></label>
-                <select id="t_severity" class="sev-MINOR" required onchange="syncBadge(this, 'sev-')">
-                  <option value="MINOR">MINOR</option>
-                  <option value="MAJOR">MAJOR</option>
-                  <option value="CRITICAL">CRITICAL</option>
-                </select>
-              </div>
-            </div>
+        <div class="noc-field">
+          <label for="t_region">Regional</label>
+          <input type="text" id="t_region" placeholder="Contoh: Jabotabek / Nasional" />
+        </div>
+      </div>
 
-            <div class="form-group">
-              <label>Service Impact <span class="req">*</span></label>
-              <textarea id="t_impact" required placeholder="Otomatis terisi dari Service Impact + KPI Impact + APN"></textarea>
-            </div>
+      <div class="noc-grid-2">
+        <div class="noc-field">
+          <label for="t_l1open">L1 Open *</label>
+          <select id="t_l1open" class="member-select" required>
+            <option value="">Memuat daftar PIC...</option>
+          </select>
+        </div>
 
-            <div class="form-section-label">Detail Jaringan & Waktu</div>
-            <div class="grid-3">
-              <div class="form-group"><label>Ticket Type</label><input type="text" id="t_type" placeholder="Alarm/Event / Request"></div>
-              <div class="form-group"><label>Service Type</label><input type="text" id="t_service" placeholder="APN / SVC"></div>
-              <div class="form-group"><label>NE / Node</label><input type="text" id="t_ne" placeholder="Nama NE"></div>
-            </div>
+        <div class="noc-field">
+          <label for="t_assignee">Assignee (Opsional)</label>
+          <select id="t_assignee" class="member-select-opt">
+            <option value="">-- Kosong / Tidak Ada --</option>
+          </select>
+        </div>
+      </div>
 
-            <div class="grid-3">
-              <div class="form-group">
-                <label>
-                  Start Time
-                  <button type="button" class="btn-now" onclick="fillNow('t_start')">Sekarang</button>
-                </label>
-                <input type="datetime-local" id="t_start">
-              </div>
-              <div class="form-group"><label>Region</label><input type="text" id="t_region" placeholder="REGIONAL 3"></div>
-              <div class="form-group">
-                <label>Shift <span class="req">*</span></label>
-                <select id="t_shift" required>
-                  <option value="1">Shift 1</option>
-                  <option value="2">Shift 2</option>
-                  <option value="3">Shift 3</option>
-                </select>
-              </div>
-            </div>
+      <div class="noc-field">
+        <label for="t_problem">Problem / Detail</label>
+        <textarea id="t_problem" rows="2" placeholder="Ringkasan kendala..."></textarea>
+      </div>
 
-            <div class="form-section-label">PIC & Analisis</div>
-            <div class="grid-2">
-              <div class="form-group"><label>L1 Open (PIC) <span class="req">*</span></label><select id="t_l1open" class="member-select" required></select></div>
-              <div class="form-group"><label>Assignee</label><select id="t_assignee" class="member-select-opt"></select></div>
-            </div>
+      <div class="noc-field">
+        <label for="t_remark">Remark</label>
+        <textarea id="t_remark" rows="2" placeholder="Corporate / Alarm / Catatan tambahan..."></textarea>
+      </div>
 
-            <div class="grid-2">
-              <div class="form-group"><label>Problem / Suspect / Rootcause</label><textarea id="t_problem" placeholder="Analisa awal..."></textarea></div>
-              <div class="form-group"><label>Remark / Update</label><textarea id="t_remark" placeholder="Catatan tambahan..."></textarea></div>
-            </div>
+      <div class="noc-actions">
+        <button type="submit" class="btn-primary">Simpan Ticket Baru</button>
+      </div>
+    </form>
 
-            <button type="submit" class="btn-submit">Simpan Tiket Baru</button>
-          </form>
+    <!-- FORM 2: UPDATE / CLOSE TICKET -->
+    <form id="formUpdateTicket" class="noc-card" style="display: none;" onsubmit="handleUpdateTicket(event)">
+      <div class="noc-card-head">
+        <h3>Form Update / Close Ticket</h3>
+      </div>
 
-          <!-- Form Update Tiket -->
-          <form id="formUpdateTicket" style="display:none;" onsubmit="handleUpdateTicket(event)">
-            <div class="form-section-label">Pilih & Status Tiket</div>
-            <div class="form-group">
-              <label>Pilih Tiket Open <span class="req">*</span></label>
-              <select id="u_select" onchange="fillTicketDetail()" required>
-                <option value="">-- Memuat daftar tiket Open... --</option>
-              </select>
-            </div>
+      <div class="noc-field">
+        <label for="u_select">Pilih Ticket Open *</label>
+        <select id="u_select" required onchange="fillTicketDetail()">
+          <option value="">Memuat daftar tiket Open...</option>
+        </select>
+      </div>
 
-            <div class="form-group">
-              <label>Service Impact</label>
-              <input type="text" id="u_impact">
-            </div>
+      <div class="noc-field">
+        <label for="u_impact">Service Impact</label>
+        <input type="text" id="u_impact" />
+      </div>
 
-            <div class="grid-2">
-              <div class="form-group">
-                <label>Status <span class="req">*</span></label>
-                <select id="u_status" class="stat-Open" required onchange="syncBadge(this, 'stat-')">
-                  <option value="Open">Open</
+      <div class="noc-grid-2">
+        <div class="noc-field">
+          <label for="u_status">Status</label>
+          <select id="u_status" class="st-Open" onchange="syncBadge(this, 'st-')">
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Pending">Pending</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+
+        <div class="noc-field">
+          <label for="u_endtime">End / Clear Time</label>
+          <div class="noc-input-group">
+            <input type="datetime-local" id="u_endtime" />
+            <button type="button" class="btn-now" onclick="fillNow('u_endtime')">Sekarang</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="noc-grid-3">
+        <div class="noc-field">
+          <label for="u_l2open">L2 Open</label>
+          <select id="u_l2open" class="member-select-opt">
+            <option value="">-- Kosong / Tidak Ada --</option>
+          </select>
+        </div>
+
+        <div class="noc-field">
+          <label for="u_l2closed">L2 Closed</label>
+          <select id="u_l2closed" class="member-select-opt">
+            <option value="">-- Kosong / Tidak Ada --</option>
+          </select>
+        </div>
+
+        <div class="noc-field">
+          <label for="u_l1closed">L1 Closed</label>
+          <select id="u_l1closed" class="member-select-opt">
+            <option value="">-- Kosong / Tidak Ada --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="noc-field">
+        <label for="u_problem">Problem</label>
+        <textarea id="u_problem" rows="2"></textarea>
+      </div>
+
+      <div class="noc-field">
+        <label for="u_action">Action / Resolution</label>
+        <textarea id="u_action" rows="2" placeholder="Tindakan perbaikan yang dilakukan..."></textarea>
+      </div>
+
+      <div class="noc-field">
+        <label for="u_remark">Remark</label>
+        <textarea id="u_remark" rows="2"></textarea>
+      </div>
+
+      <div class="noc-actions">
+        <button type="submit" class="btn-primary">Update Ticket</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/api.js"></script>
+  <script src="../../assets/js/sidebar.js"></script>
+  <script src="../../modules/log-input/ticket.js"></script>
+</body>
+</html>
