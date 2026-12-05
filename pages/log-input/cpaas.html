@@ -24,6 +24,9 @@
               <textarea id="quickPasteInput" rows="9" placeholder="Paste teks Telkomsel CPaaS Monitoring di sini..."></textarea>
             </div>
 
+            <!-- Alert otomatis kalau periode yang di-paste sudah ada di Sheet -->
+            <div id="dupAlert" class="noc-alert-warn hidden"></div>
+
             <div class="noc-grid-2">
               <div class="noc-field">
                 <label for="picSelect">PIC</label>
@@ -46,27 +49,46 @@
           </div>
         </div>
 
-        <!-- KOLOM KANAN (35%): LIVE DATA SPREADSHEET 24H & 7D -->
+        <!-- KOLOM KANAN (35%): STATUS SUBMIT TERAKHIR (RINGKAS) -->
         <div class="noc-side">
-          <!-- Live 24 Hours -->
           <div class="noc-card">
             <div class="noc-card-head">
-              <h3>Live: 24 Hours <span id="liveBadge24" class="noc-count">...</span></h3>
+              <div>
+                <h3>Status Submit Sheet</h3>
+                <small id="liveUpdatedAt" class="noc-helper">Memeriksa sheet...</small>
+              </div>
               <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
             </div>
-            <div id="liveFeed24" class="noc-live-list">
-              <div class="noc-empty">Memuat data 24 Hours...</div>
-            </div>
-          </div>
 
-          <!-- Live 7 Days -->
-          <div class="noc-card">
-            <div class="noc-card-head">
-              <h3>Live: 7 Days <span id="liveBadge7" class="noc-count">...</span></h3>
+            <!-- Ringkasan 2 baris: 24H & 7D -->
+            <div class="noc-status-stack">
+              <div class="noc-status-item" id="status24">
+                <div class="noc-status-top">
+                  <strong>24 Hours</strong>
+                  <span id="liveBadge24" class="noc-badge">Memuat...</span>
+                </div>
+                <div id="lastEntry24" class="noc-helper">Belum ada data</div>
+              </div>
+
+              <div class="noc-status-item" id="status7">
+                <div class="noc-status-top">
+                  <strong>7 Days</strong>
+                  <span id="liveBadge7" class="noc-badge">Memuat...</span>
+                </div>
+                <div id="lastEntry7" class="noc-helper">Belum ada data</div>
+              </div>
             </div>
-            <div id="liveFeed7" class="noc-live-list">
-              <div class="noc-empty">Memuat data 7 Days...</div>
-            </div>
+
+            <!-- Riwayat lama disembunyikan biar tetap bersih -->
+            <details class="noc-history-toggle">
+              <summary>Lihat riwayat terakhir</summary>
+              <div class="noc-history-group">
+                <small><strong>24 Hours</strong></small>
+                <div id="liveFeed24" class="noc-live-list"></div>
+                <small><strong>7 Days</strong></small>
+                <div id="liveFeed7" class="noc-live-list"></div>
+              </div>
+            </details>
           </div>
         </div>
 
