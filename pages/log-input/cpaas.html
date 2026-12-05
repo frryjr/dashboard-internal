@@ -5,49 +5,167 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan CPaaS — NOC Dashboard</title>
   <link rel="stylesheet" href="../../assets/css/style.css" />
+  <style>
+    .cpaas-wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .cpaas-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; }
+    .cpaas-title { font-size: 15px; font-weight: 700; color: #111827; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; }
+    .cpaas-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .cpaas-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .cpaas-field { display: flex; flex-direction: column; gap: 6px; }
+    .cpaas-field label { font-size: 12px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.03em; }
+    .cpaas-field input, .cpaas-field select, .cpaas-field textarea {
+      padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; color: #111827; background: #fff;
+    }
+    .cpaas-field input:focus, .cpaas-field select:focus, .cpaas-field textarea:focus {
+      outline: none; border-color: #111827;
+    }
+    .target-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .target-btn {
+      padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff;
+      font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .target-btn.active { background: #111827; color: #fff; border-color: #111827; }
+    .inline-input { display: flex; gap: 8px; }
+    .inline-input input { flex: 1; }
+    .btn-mini {
+      padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-mini:hover { background: #f3f4f6; }
+    .preview-box {
+      background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 8px; padding: 12px 14px;
+      font-size: 12.5px; color: #374151; display: flex; flex-direction: column; gap: 4px; margin-top: 12px;
+    }
+    .badge-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fee2e2; color: #991b1b; }
+    .note-alert { border-color: #dc2626 !important; background: #fef2f2 !important; }
+    .btn-submit {
+      width: 100%; padding: 12px; background: #111827; color: #fff; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) {
+      .cpaas-grid-2, .cpaas-grid-3, .target-tabs { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <main class="main">
-    <div class="content">
-      <div id="alertBox" class="alert"></div>
+  <div id="app"></div>
 
-      <form id="formCpaas" onsubmit="handleCpaas(event)">
-        <div class="row-2">
-          <div class="form-group">
-            <label>Jenis Laporan *</label>
-            <select id="c_type" required>
-              <option value="24H">CPAAS 24 Hours</option>
-              <option value="7D">CPAAS 7 Days</option>
-            </select>
+  <template id="page-content">
+    <div class="cpaas-wrap">
+      <form id="cpaasForm">
+
+        <!-- 1. Konfigurasi Umum -->
+        <div class="cpaas-card" style="margin-bottom: 16px;">
+          <div class="cpaas-title">
+            <span>1. Target &amp; Waktu Pelaporan</span>
+            <span id="shiftBadge" class="badge-pill badge-ok">Shift -</span>
           </div>
-          <div class="form-group"><label>Tanggal *</label><input type="date" id="c_date" required></div>
-        </div>
-        <div class="row-2">
-          <div class="form-group">
-            <label>SHIFT *</label>
-            <select id="c_shift" required>
-              <option value="Shift 1">Shift 1</option>
-              <option value="Shift 2">Shift 2</option>
-            </select>
+
+          <div class="cpaas-field" style="margin-bottom: 14px;">
+            <label>Target Sheet</label>
+            <div class="target-tabs" id="targetTabs">
+              <button type="button" class="target-btn active" data-target="BOTH">Keduanya (24H &amp; 7D)</button>
+              <button type="button" class="target-btn" data-target="24H">CPAAS 24 Hours</button>
+              <button type="button" class="target-btn" data-target="7D">CPAAS 7 Days</button>
+            </div>
+            <input type="hidden" id="targetSheet" value="BOTH" />
           </div>
-          <div class="form-group"><label>PERIODE *</label><input type="text" id="c_periode" required placeholder="06:00 - 07:00"></div>
+
+          <div class="cpaas-grid-2">
+            <div class="cpaas-field">
+              <label for="waktuCek">Waktu Cek (WIB — DD/MM/YYYY HH:MM:SS)</label>
+              <div class="inline-input">
+                <input type="text" id="waktuCek" placeholder="06/12/2026 06:00:00" required />
+                <button type="button" id="btnNow" class="btn-mini">Sekarang</button>
+              </div>
+            </div>
+
+            <div class="cpaas-field">
+              <label for="picSelect">PIC</label>
+              <input type="text" id="picSelect" list="picList" placeholder="Ketik atau pilih PIC" required />
+              <datalist id="picList"></datalist>
+            </div>
+          </div>
+
+          <div class="preview-box" id="periodePreview">
+            <div><strong>Periode 24H:</strong> <span id="prev24">-</span></div>
+            <div><strong>Periode 7D:</strong> <span id="prev7">-</span></div>
+          </div>
         </div>
-        <div class="row-2">
-          <div class="form-group"><label>Total Call Attempts *</label><input type="number" id="c_total" required></div>
-          <div class="form-group"><label>Average Success Rate *</label><input type="text" id="c_avg" required placeholder="98.5%"></div>
+
+        <!-- 2. Data 24 Hours -->
+        <div class="cpaas-card" id="section24h" style="margin-bottom: 16px;">
+          <div class="cpaas-title">
+            <span>2. Metrik CPAAS 24 Hours</span>
+            <span id="status24" class="badge-pill badge-ok">Menunggu angka</span>
+          </div>
+          <div class="cpaas-grid-2">
+            <div class="cpaas-field">
+              <label for="total24">Total Call Attempts (24 Hours)</label>
+              <input type="number" id="total24" min="0" step="1" placeholder="contoh: 145200" />
+            </div>
+            <div class="cpaas-field">
+              <label for="avgRate24">Average Success Rate (%)</label>
+              <input type="number" id="avgRate24" min="0" max="100" step="0.01" placeholder="contoh: 99.91" />
+            </div>
+            <div class="cpaas-field">
+              <label for="hourAtt24">Call Attempts an Hour</label>
+              <input type="number" id="hourAtt24" min="0" step="1" placeholder="contoh: 6050" />
+            </div>
+            <div class="cpaas-field">
+              <label for="hourRate24">Success Rate an Hour (%)</label>
+              <input type="number" id="hourRate24" min="0" max="100" step="0.01" placeholder="contoh: 100.00" />
+            </div>
+          </div>
         </div>
-        <div class="row-2">
-          <div class="form-group"><label>Call Attempts / Hour *</label><input type="number" id="c_hourly" required></div>
-          <div class="form-group"><label>Success Rate / Hour *</label><input type="text" id="c_hourly_rate" required placeholder="99.1%"></div>
+
+        <!-- 3. Data 7 Days -->
+        <div class="cpaas-card" id="section7d" style="margin-bottom: 16px;">
+          <div class="cpaas-title">
+            <span>3. Metrik CPAAS 7 Days</span>
+            <span id="status7" class="badge-pill badge-ok">Menunggu angka</span>
+          </div>
+          <div class="cpaas-grid-2">
+            <div class="cpaas-field">
+              <label for="total7">Total Call Attempts (7 Days)</label>
+              <input type="number" id="total7" min="0" step="1" placeholder="contoh: 985400" />
+            </div>
+            <div class="cpaas-field">
+              <label for="avgRate7">Average Success Rate (%)</label>
+              <input type="number" id="avgRate7" min="0" max="100" step="0.01" placeholder="contoh: 99.85" />
+            </div>
+            <div class="cpaas-field">
+              <label for="hourAtt7">Call Attempts an Hour</label>
+              <input type="number" id="hourAtt7" min="0" step="1" placeholder="contoh: 5865" />
+            </div>
+            <div class="cpaas-field">
+              <label for="hourRate7">Success Rate an Hour (%)</label>
+              <input type="number" id="hourRate7" min="0" max="100" step="0.01" placeholder="contoh: 99.92" />
+            </div>
+          </div>
         </div>
-        <div class="row-2">
-          <div class="form-group"><label>PIC *</label><select id="c_pic" class="member-select" required></select></div>
-          <div class="form-group"><label>NOTE</label><input type="text" id="c_note" placeholder="Normal / Ada anomali"></div>
+
+        <!-- 4. Note & Submit -->
+        <div class="cpaas-card">
+          <div class="cpaas-title">
+            <span>4. Catatan / Note</span>
+            <span id="noteHint" style="font-size: 12px; font-weight: 500; color: #6b7280;">Otomatis normal jika semua rate minimal 98%</span>
+          </div>
+          <div class="cpaas-field" style="margin-bottom: 16px;">
+            <textarea id="noteInput" rows="2" placeholder="Kosongkan jika normal -> otomatis terisi: Normal, No Issue Performance (Success Rate >= 98%)"></textarea>
+          </div>
+          <button type="submit" id="btnSubmit" class="btn-submit">Simpan Laporan CPaaS</button>
         </div>
-        <button type="submit" class="btn-submit">Kirim Laporan CPAAS</button>
+
       </form>
     </div>
-  </main>
+  </template>
 
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/api.js"></script>
