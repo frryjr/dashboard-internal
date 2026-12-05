@@ -24,243 +24,291 @@
         </div>
       </div>
 
-      <!-- Layout 2 Kolom: Kiri Form, Kanan Quick Paste + Live Spreadsheet -->
+      <!-- Layout 2 Kolom Proporsional (65% Kiri : 35% Kanan) -->
       <div class="noc-layout">
         <!-- KOLOM KIRI: FORM -->
         <div class="noc-main">
-          <!-- FORM 1: INPUT TICKET BARU -->
-          <form id="formNewTicket" class="noc-card" onsubmit="handleNewTicket(event)">
+          <!-- FORM 1: INPUT TICKET BARU (Aksen Biru) -->
+          <form id="formNewTicket" class="noc-card noc-card-new" onsubmit="handleNewTicket(event)">
             <div class="noc-card-head">
               <h3>Form Ticket Baru</h3>
-              <span class="noc-hint">Wajib diisi bertanda *</span>
+              <span class="noc-hint">Garis biru = wajib diisi (*)</span>
             </div>
 
-            <div class="noc-grid-2">
-              <div class="noc-field">
-                <label for="t_number">Ticket Number *</label>
-                <input type="text" id="t_number" required placeholder="Contoh: SM-20261205-000001" />
+            <!-- ZONA 1: INTI & WAJIB -->
+            <div class="noc-zone noc-zone-core">
+              <div class="noc-zone-title">
+                1. Identitas & Waktu <span class="noc-badge badge-req">Wajib</span>
               </div>
 
-              <div class="noc-field">
-                <label for="t_severity">Severity</label>
-                <select id="t_severity" class="sev-MINOR" onchange="syncBadge(this, 'sev-')">
-                  <option value="MINOR">MINOR</option>
-                  <option value="MAJOR">MAJOR</option>
-                  <option value="CRITICAL">CRITICAL</option>
-                </select>
-              </div>
-            </div>
+              <div class="noc-grid-2-1">
+                <div class="noc-field">
+                  <label for="t_number">Ticket Number *</label>
+                  <input type="text" id="t_number" required placeholder="Contoh: SM-20261205-000001" />
+                </div>
 
-            <div class="noc-field">
-              <label for="t_impact">Service Impact *</label>
-              <input type="text" id="t_impact" required placeholder="Service Impact | KPI Impact | APN" />
-            </div>
-
-            <div class="noc-grid-3">
-              <div class="noc-field">
-                <label for="t_type">Ticket Type</label>
-                <select id="t_type">
-                  <option value="Alarm/Event">Alarm/Event</option>
-                  <option value="Customer Complain">Customer Complain</option>
-                  <option value="Proactive">Proactive</option>
-                </select>
-              </div>
-
-              <div class="noc-field">
-                <label for="t_service">Service Type</label>
-                <select id="t_service">
-                  <option value="APN">APN</option>
-                  <option value="CloudX">CloudX</option>
-                  <option value="Direct Peering">Direct Peering</option>
-                  <option value="GBR">GBR</option>
-                  <option value="IAAS">IAAS</option>
-                  <option value="Private Core">Private Core</option>
-                  <option value="MICS">MICS</option>
-                  <option value="SBC">SBC</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
-              </div>
-
-              <div class="noc-field">
-                <label for="t_shift">Shift</label>
-                <select id="t_shift">
-                  <option value="Pagi">Pagi (06:30 - 18:30)</option>
-                  <option value="Malam">Malam (18:30 - 06:30)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="noc-grid-3">
-              <div class="noc-field">
-                <label for="t_start">Start Time *</label>
-                <div class="noc-input-group">
-                  <input type="datetime-local" id="t_start" required />
-                  <button type="button" class="btn-now" onclick="fillNow('t_start')">Sekarang</button>
+                <div class="noc-field">
+                  <label for="t_severity">Severity</label>
+                  <select id="t_severity" class="sev-MINOR" onchange="syncBadge(this, 'sev-')">
+                    <option value="MINOR">MINOR</option>
+                    <option value="MAJOR">MAJOR</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                  </select>
                 </div>
               </div>
 
               <div class="noc-field">
-                <label for="t_ne">NE</label>
-                <input type="text" id="t_ne" placeholder="Nama Network Element" />
+                <label for="t_impact">Service Impact *</label>
+                <input
+                  type="text"
+                  id="t_impact"
+                  class="noc-input-highlight"
+                  required
+                  placeholder="Service Impact | KPI Impact | APN"
+                />
               </div>
 
-              <div class="noc-field">
-                <label for="t_region">Regional</label>
-                <input type="text" id="t_region" placeholder="Contoh: REGIONAL 3" />
+              <div class="noc-grid-14-1">
+                <div class="noc-field">
+                  <label for="t_start">Start Time *</label>
+                  <div class="noc-input-group">
+                    <input type="datetime-local" id="t_start" required />
+                    <button type="button" class="btn-now" onclick="fillNow('t_start')">Sekarang</button>
+                  </div>
+                </div>
+
+                <div class="noc-field">
+                  <label for="t_shift">Shift</label>
+                  <select id="t_shift">
+                    <option value="Pagi">Pagi (06:30 - 18:30)</option>
+                    <option value="Malam">Malam (18:30 - 06:30)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <div class="noc-grid-2">
-              <div class="noc-field">
-                <label for="t_l1open">L1 Open (Opsional)</label>
-                <select id="t_l1open" class="member-select-opt">
-                  <option value="">-- Kosong / Tidak Ada --</option>
-                </select>
+            <!-- ZONA 2: KONTEKS & PERANGKAT -->
+            <div class="noc-zone">
+              <div class="noc-zone-title">2. Kategori & Perangkat</div>
+
+              <div class="noc-grid-2">
+                <div class="noc-field">
+                  <label for="t_type">Ticket Type</label>
+                  <select id="t_type">
+                    <option value="Alarm/Event">Alarm/Event</option>
+                    <option value="Customer Complain">Customer Complain</option>
+                    <option value="Proactive">Proactive</option>
+                  </select>
+                </div>
+
+                <div class="noc-field">
+                  <label for="t_service">Service Type</label>
+                  <select id="t_service">
+                    <option value="APN">APN</option>
+                    <option value="CloudX">CloudX</option>
+                    <option value="Direct Peering">Direct Peering</option>
+                    <option value="GBR">GBR</option>
+                    <option value="IAAS">IAAS</option>
+                    <option value="Private Core">Private Core</option>
+                    <option value="MICS">MICS</option>
+                    <option value="SBC">SBC</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
               </div>
 
-              <div class="noc-field">
-                <label for="t_assignee">Assignee / L2 (Opsional)</label>
-                <select id="t_assignee" class="member-select-opt">
-                  <option value="">-- Kosong / Belum Di-assign --</option>
-                </select>
+              <div class="noc-grid-2">
+                <div class="noc-field">
+                  <label for="t_ne">NE</label>
+                  <input type="text" id="t_ne" placeholder="Nama Network Element" />
+                </div>
+
+                <div class="noc-field">
+                  <label for="t_region">Regional</label>
+                  <input type="text" id="t_region" placeholder="Contoh: REGIONAL 3" />
+                </div>
               </div>
             </div>
 
-            <div class="noc-grid-2">
-              <div class="noc-field">
-                <label for="t_problem">Problem / Detail</label>
-                <textarea id="t_problem" rows="2" placeholder="Ringkasan kendala..."></textarea>
+            <!-- ZONA 3: PIC & CATATAN (OPSIONAL) -->
+            <div class="noc-zone noc-zone-muted">
+              <div class="noc-zone-title">
+                3. PIC & Catatan <span class="noc-badge badge-opt">Opsional</span>
               </div>
 
-              <div class="noc-field">
-                <label for="t_remark">Remark</label>
-                <textarea id="t_remark" rows="2" placeholder="Corporate / Alarm / Catatan..."></textarea>
+              <div class="noc-grid-2">
+                <div class="noc-field">
+                  <label for="t_l1open">L1 Open</label>
+                  <select id="t_l1open" class="member-select-opt">
+                    <option value="">-- Kosong / Tidak Ada --</option>
+                  </select>
+                </div>
+
+                <div class="noc-field">
+                  <label for="t_assignee">Assignee / L2</label>
+                  <select id="t_assignee" class="member-select-opt">
+                    <option value="">-- Kosong / Belum Di-assign --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="noc-grid-2">
+                <div class="noc-field">
+                  <label for="t_problem">Problem / Detail</label>
+                  <textarea id="t_problem" rows="2" placeholder="Ringkasan kendala..."></textarea>
+                </div>
+
+                <div class="noc-field">
+                  <label for="t_remark">Remark</label>
+                  <textarea id="t_remark" rows="2" placeholder="Corporate / Alarm / Catatan..."></textarea>
+                </div>
               </div>
             </div>
 
             <div class="noc-actions">
-              <button type="submit" class="btn-primary">Simpan Ticket Baru</button>
+              <button type="submit" class="btn-primary btn-submit-lg">Simpan Ticket Baru</button>
             </div>
           </form>
 
-          <!-- FORM 2: UPDATE / CLOSE TICKET -->
-          <form id="formUpdateTicket" class="noc-card" style="display: none;" onsubmit="handleUpdateTicket(event)">
+          <!-- FORM 2: UPDATE / CLOSE TICKET (Aksen Amber) -->
+          <form id="formUpdateTicket" class="noc-card noc-card-update" style="display: none;" onsubmit="handleUpdateTicket(event)">
             <div class="noc-card-head">
               <h3>Form Update / Close Ticket</h3>
-              <span class="noc-hint">Pilih tiket dari dropdown atau klik dari daftar kanan</span>
+              <span class="noc-hint">Pilih dari dropdown atau klik daftar di kanan</span>
             </div>
 
-            <div class="noc-field">
-              <label for="u_select">Pilih Ticket Open *</label>
-              <select id="u_select" required onchange="fillTicketDetail()">
-                <option value="">Memuat daftar tiket Open...</option>
-              </select>
-            </div>
+            <!-- ZONA 1: TARGET TIKET -->
+            <div class="noc-zone noc-zone-update-core">
+              <div class="noc-zone-title">
+                1. Target Tiket <span class="noc-badge badge-warn">Mode Edit</span>
+              </div>
 
-            <div class="noc-field">
-              <label for="u_impact">Service Impact</label>
-              <input type="text" id="u_impact" />
-            </div>
-
-            <div class="noc-grid-2">
               <div class="noc-field">
-                <label for="u_status">Status</label>
-                <select id="u_status" class="st-Open" onchange="syncBadge(this, 'st-')">
-                  <option value="Open">Open</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Closed">Closed</option>
+                <label for="u_select">Pilih Ticket Open *</label>
+                <select id="u_select" required onchange="fillTicketDetail()">
+                  <option value="">Memuat daftar tiket Open...</option>
                 </select>
               </div>
 
               <div class="noc-field">
-                <label for="u_endtime">End / Clear Time</label>
-                <div class="noc-input-group">
-                  <input type="datetime-local" id="u_endtime" />
-                  <button type="button" class="btn-now" onclick="fillNow('u_endtime')">Sekarang</button>
+                <label for="u_impact">Service Impact</label>
+                <input type="text" id="u_impact" class="noc-input-highlight" />
+              </div>
+            </div>
+
+            <!-- ZONA 2: STATUS & ACTION -->
+            <div class="noc-zone">
+              <div class="noc-zone-title">2. Status & Penyelesaian</div>
+
+              <div class="noc-grid-1-14">
+                <div class="noc-field">
+                  <label for="u_status">Status</label>
+                  <select id="u_status" class="st-Open" onchange="syncBadge(this, 'st-')">
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Closed">Closed</option>
+                  </select>
+                </div>
+
+                <div class="noc-field">
+                  <label for="u_endtime">End / Clear Time</label>
+                  <div class="noc-input-group">
+                    <input type="datetime-local" id="u_endtime" />
+                    <button type="button" class="btn-now" onclick="fillNow('u_endtime')">Sekarang</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="noc-field">
+                <label for="u_action">Action / Resolution</label>
+                <textarea id="u_action" rows="2" placeholder="Tindakan perbaikan yang dilakukan..."></textarea>
+              </div>
+            </div>
+
+            <!-- ZONA 3: PIC & CATATAN TAMBAHAN -->
+            <div class="noc-zone noc-zone-muted">
+              <div class="noc-zone-title">
+                3. PIC & Catatan <span class="noc-badge badge-opt">Opsional</span>
+              </div>
+
+              <div class="noc-grid-3">
+                <div class="noc-field">
+                  <label for="u_l2open">L2 Open</label>
+                  <select id="u_l2open" class="member-select-opt">
+                    <option value="">-- Kosong / Tidak Ada --</option>
+                  </select>
+                </div>
+
+                <div class="noc-field">
+                  <label for="u_l2closed">L2 Closed</label>
+                  <select id="u_l2closed" class="member-select-opt">
+                    <option value="">-- Kosong / Tidak Ada --</option>
+                  </select>
+                </div>
+
+                <div class="noc-field">
+                  <label for="u_l1closed">L1 Closed</label>
+                  <select id="u_l1closed" class="member-select-opt">
+                    <option value="">-- Kosong / Tidak Ada --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="noc-grid-2">
+                <div class="noc-field">
+                  <label for="u_problem">Problem</label>
+                  <textarea id="u_problem" rows="2"></textarea>
+                </div>
+
+                <div class="noc-field">
+                  <label for="u_remark">Remark</label>
+                  <textarea id="u_remark" rows="2"></textarea>
                 </div>
               </div>
             </div>
 
-            <div class="noc-grid-3">
-              <div class="noc-field">
-                <label for="u_l2open">L2 Open</label>
-                <select id="u_l2open" class="member-select-opt">
-                  <option value="">-- Kosong / Tidak Ada --</option>
-                </select>
-              </div>
-
-              <div class="noc-field">
-                <label for="u_l2closed">L2 Closed</label>
-                <select id="u_l2closed" class="member-select-opt">
-                  <option value="">-- Kosong / Tidak Ada --</option>
-                </select>
-              </div>
-
-              <div class="noc-field">
-                <label for="u_l1closed">L1 Closed</label>
-                <select id="u_l1closed" class="member-select-opt">
-                  <option value="">-- Kosong / Tidak Ada --</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="noc-field">
-              <label for="u_problem">Problem</label>
-              <textarea id="u_problem" rows="2"></textarea>
-            </div>
-
-            <div class="noc-field">
-              <label for="u_action">Action / Resolution</label>
-              <textarea id="u_action" rows="2" placeholder="Tindakan perbaikan yang dilakukan..."></textarea>
-            </div>
-
-            <div class="noc-field">
-              <label for="u_remark">Remark</label>
-              <textarea id="u_remark" rows="2"></textarea>
-            </div>
-
             <div class="noc-actions">
-              <button type="submit" class="btn-primary">Update Ticket</button>
+              <button type="submit" class="btn-primary btn-update btn-submit-lg">Update Ticket</button>
             </div>
           </form>
         </div>
 
         <!-- KOLOM KANAN: QUICK PASTE + LIVE VERIFICATION -->
         <aside class="noc-side">
-          <!-- Quick Paste -->
+          <!-- Quick Paste (Drop-zone Cue) -->
           <section class="noc-card noc-paste-card">
             <div class="noc-card-head">
-              <h3>Quick Paste (Opsional)</h3>
+              <h3>Quick Paste <span class="noc-badge badge-opt">Auto-Fill</span></h3>
               <button type="button" class="btn-ghost" onclick="clearPaste()">Clear</button>
             </div>
             <p class="noc-helper">
-              Punya teks broadcast? Paste di sini biar form terisi otomatis. Kalau input manual, langsung isi form di sebelah kiri.
+              Paste broadcast CTS/IPDM di sini untuk isi form otomatis.
             </p>
             <textarea
               id="quickPaste"
-              rows="6"
+              rows="5"
               placeholder="Paste teks broadcast CTS/IPDM di sini..."
               oninput="parseBroadcast(this.value)"
             ></textarea>
           </section>
 
           <!-- Live Verification: Tiket Open di Spreadsheet -->
-          <section class="noc-card">
+          <section class="noc-card noc-live-card">
             <div class="noc-card-head">
-              <h3>Tiket Open di Sheet <span id="openCountBadge" class="noc-count">0</span></h3>
+              <h3>Tiket Open <span id="openCountBadge" class="noc-count">0</span></h3>
               <button type="button" class="btn-ghost" onclick="loadTicketInitialData()">Refresh</button>
             </div>
             <p class="noc-helper">
-              Data live dari Spreadsheet. Tiket yang berhasil disimpan akan langsung muncul di sini. Klik tiket untuk update.
+              Live dari Spreadsheet. Klik tiket untuk langsung update.
             </p>
-            <div style="margin-bottom: 10px;">
-            <input
-            type="text"
-            placeholder="Cari Ticket ID / NE / Impact..."
-            oninput="filterOpenTickets(this.value)"
-            style="width: 100%; box-sizing: border-box;"
-            >
+            <div class="noc-search-wrap">
+              <input
+                type="text"
+                class="noc-search-input"
+                placeholder="Cari Ticket ID / NE / Impact..."
+                oninput="filterOpenTickets(this.value)"
+              />
             </div>
             <div id="openTicketsList" class="noc-live-list">
               <div class="noc-empty">Memuat data dari Spreadsheet...</div>
