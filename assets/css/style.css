@@ -456,16 +456,23 @@ a.menu-card:hover,
 }
 
 /* =========================================================
-   6. PIN GATE OVERLAY (BULAT, BERNAFAS, SONAR & SHIMMER)
+   6. PIN GATE OVERLAY (SUNRISE, BULAT, SONAR & SHIMMER)
    ========================================================= */
 #pin-gate {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background-color: #fafafa;
-  /* Background dot grid tipis */
-  background-image: radial-gradient(rgba(10, 10, 10, 0.08) 1px, transparent 1px);
-  background-size: 20px 20px;
+  /* Gradasi warna matahari terbit yang lembut */
+  background: linear-gradient(
+    -45deg,
+    #fff7ed,  /* Krem fajar */
+    #ffedd5,  /* Peach lembut */
+    #fde68a,  /* Kuning hangat matahari */
+    #fbcfe8,  /* Pink langit pagi */
+    #fafafa   /* Putih bersih */
+  );
+  background-size: 300% 300%;
+  animation: sunriseFlow 14s ease-in-out infinite;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -473,6 +480,18 @@ a.menu-card:hover,
   padding: 24px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sunriseFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 #pin-gate.unlocked {
@@ -524,7 +543,7 @@ a.menu-card:hover,
   align-items: center;
   justify-content: center;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-  overflow: hidden; /* Biar kilauan shimmer nggak keluar lingkaran */
+  overflow: hidden;
   animation: breatheCore 3.4s ease-in-out infinite;
   transition: background-color 0.25s ease, transform 0.15s ease;
   user-select: none;
@@ -655,6 +674,29 @@ a.menu-card:hover,
   border-color: #0a0a0a;
   box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
   transform: translateY(-2px);
+}
+
+#pin-gate.is-error .pin-inputs input,
+#pin-gate.is-error .pin-box {
+  border-color: #dc2626;
+}
+
+.pin-status {
+  margin-top: 18px;
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #737373;
+}
+
+#pin-gate.is-error .pin-status {
+  color: #dc2626;
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
 }
 
 /* =========================================================
