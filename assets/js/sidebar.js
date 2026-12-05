@@ -405,3 +405,9 @@ function toggleGroup(btn) {
   btn.classList.toggle("open");
   btn.nextElementSibling.classList.toggle("show");
 }
+
+.sidebar {
+  /* ...aturan lain biarkan... */
+  will-change: transform;
+  transition: transform 0.22s ease !important;
+}
