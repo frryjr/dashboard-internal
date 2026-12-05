@@ -502,8 +502,8 @@ a.menu-card:hover,
 
 .pin-logo-wrap {
   position: relative;
-  width: 104px;
-  height: 104px;
+  width: 404px;
+  height: 404px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -532,8 +532,8 @@ a.menu-card:hover,
 
 .pin-logo-core {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 404px;
+  height: 404px;
   border-radius: 50%;
   background: #0a0a0a;
   color: #ffffff;
