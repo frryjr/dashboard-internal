@@ -2,10 +2,10 @@
 const PIN_LENGTH = 4; // Ubah ke 4 kalau SECRET_PIN di Config.gs 4 digit
 const PIN_STORAGE_KEY = 'noc_dashboard_pin';
 
-// Fungsi kirim request anti-CORS ke GAS (pakai GAS_URL dari config.js)
+// Fungsi kirim request anti-CORS ke GAS (pakai API_URL dari config.js)
 async function callGAS(action, payload = {}) {
   const savedPin = localStorage.getItem(PIN_STORAGE_KEY) || payload.pin || '';
-  const response = await fetch(GAS_URL, {
+  const response = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action, pin: savedPin, ...payload }),
