@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan CPaaS — NOC Dashboard</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <main class="main">
+    <div class="content">
+      <div id="alertBox" class="alert"></div>
+
+      <form id="formCpaas" onsubmit="handleCpaas(event)">
+        <div class="row-2">
+          <div class="form-group">
+            <label>Jenis Laporan *</label>
+            <select id="c_type" required>
+              <option value="24H">CPAAS 24 Hours</option>
+              <option value="7D">CPAAS 7 Days</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Tanggal *</label><input type="date" id="c_date" required></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>SHIFT *</label>
+            <select id="c_shift" required>
+              <option value="Shift 1">Shift 1</option>
+              <option value="Shift 2">Shift 2</option>
+            </select>
+          </div>
+          <div class="form-group"><label>PERIODE *</label><input type="text" id="c_periode" required placeholder="06:00 - 07:00"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>Total Call Attempts *</label><input type="number" id="c_total" required></div>
+          <div class="form-group"><label>Average Success Rate *</label><input type="text" id="c_avg" required placeholder="98.5%"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>Call Attempts / Hour *</label><input type="number" id="c_hourly" required></div>
+          <div class="form-group"><label>Success Rate / Hour *</label><input type="text" id="c_hourly_rate" required placeholder="99.1%"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>PIC *</label><select id="c_pic" class="member-select" required></select></div>
+          <div class="form-group"><label>NOTE</label><input type="text" id="c_note" placeholder="Normal / Ada anomali"></div>
+        </div>
+        <button type="submit" class="btn-submit">Kirim Laporan CPAAS</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/api.js"></script>
+  <script src="../../assets/js/sidebar.js"></script>
+  <script src="../../modules/log-input/cpaas.js"></script>
+</body>
+</html>
