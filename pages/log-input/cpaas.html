@@ -12,142 +12,64 @@
       <div class="content">
         <div class="cpaas-grid-main">
 
-          <!-- KOLOM KIRI: QUICK PASTE + FORM -->
-          <div>
-            <!-- Quick Paste -->
-            <div class="cpaas-card qp-zone">
-              <div class="cpaas-title">
-                <span>Quick Paste Teks Laporan CPaaS</span>
-                <span id="qpStatus" class="badge-pill badge-info">Auto-Detect 24H / 7D</span>
+          <!-- KOLOM KIRI: QUICK PASTE + PREVIEW + KIRIM -->
+          <div class="cpaas-card qp-zone">
+            <div class="cpaas-title">
+              <span>Quick Paste Laporan CPaaS</span>
+              <span id="qpStatus" class="badge-pill badge-info">Menunggu Paste</span>
+            </div>
+
+            <div class="cpaas-field cpaas-mb-12">
+              <label for="quickPasteInput">Teks Monitoring (24 Hours / 7 Days / Keduanya)</label>
+              <textarea id="quickPasteInput" rows="9" placeholder="Paste teks Telkomsel CPaaS Monitoring di sini..."></textarea>
+            </div>
+
+            <div class="cpaas-grid-2 cpaas-mb-12">
+              <div class="cpaas-field">
+                <label for="picSelect">PIC</label>
+                <input type="text" id="picSelect" list="picList" placeholder="Auto-fill / ketik PIC" required />
+                <datalist id="picList"></datalist>
               </div>
               <div class="cpaas-field">
-                <textarea id="quickPasteInput" rows="4" placeholder="Paste teks laporan CPaaS di sini (24 Hours, 7 Days, atau keduanya)..."></textarea>
-              </div>
-              <div class="qp-actions">
-                <button type="button" id="btnClearQp" class="btn-ghost">Bersihkan</button>
-                <button type="button" id="btnParseQp" class="btn-dark">Parse ke Form</button>
+                <label for="noteOverride">Catatan / Remark (Opsional)</label>
+                <input type="text" id="noteOverride" placeholder="Otomatis dari REMARK / Normal >= 98%" />
               </div>
             </div>
 
-            <form id="cpaasForm">
-              <!-- 1. Target & Waktu -->
-              <div class="cpaas-card">
-                <div class="cpaas-title">
-                  <span>1. Target &amp; Waktu Pelaporan</span>
-                  <span id="shiftBadge" class="badge-pill badge-ok">Shift -</span>
-                </div>
+            <!-- Ringkasan Hasil Parse Otomatis -->
+            <div id="parsedPreview" class="preview-box cpaas-mb-14 hidden"></div>
 
-                <div class="cpaas-field cpaas-mb-12">
-                  <label>Target Sheet</label>
-                  <div class="target-tabs" id="targetTabs">
-                    <button type="button" class="target-btn active" data-target="BOTH">Keduanya (24H &amp; 7D)</button>
-                    <button type="button" class="target-btn" data-target="24H">CPAAS 24 Hours</button>
-                    <button type="button" class="target-btn" data-target="7D">CPAAS 7 Days</button>
-                  </div>
-                  <input type="hidden" id="targetSheet" value="BOTH" />
-                </div>
-
-                <div class="cpaas-grid-2">
-                  <div class="cpaas-field">
-                    <label for="waktuCek">Waktu Cek (WIB)</label>
-                    <div class="inline-input">
-                      <input type="text" id="waktuCek" placeholder="06/12/2026 06:00:00" required />
-                      <button type="button" id="btnNow" class="btn-ghost">Sekarang</button>
-                    </div>
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="picSelect">PIC</label>
-                    <input type="text" id="picSelect" list="picList" placeholder="Ketik atau pilih PIC" required />
-                    <datalist id="picList"></datalist>
-                  </div>
-                </div>
-
-                <div class="preview-box">
-                  <div><strong>Periode 24H:</strong> <span id="prev24">-</span></div>
-                  <div><strong>Periode 7D:</strong> <span id="prev7">-</span></div>
-                </div>
-              </div>
-
-              <!-- 2. Metrik 24 Hours -->
-              <div class="cpaas-card" id="section24h">
-                <div class="cpaas-title">
-                  <span>2. Metrik CPAAS 24 Hours</span>
-                  <span id="status24" class="badge-pill badge-ok">Menunggu angka</span>
-                </div>
-                <div class="cpaas-grid-2">
-                  <div class="cpaas-field">
-                    <label for="total24">Total Call Attempts (24H)</label>
-                    <input type="number" id="total24" min="0" step="1" placeholder="145200" />
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="avgRate24">Average Success Rate (%)</label>
-                    <input type="number" id="avgRate24" min="0" max="100" step="0.01" placeholder="99.91" />
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="hourAtt24">Call Attempts / Hour</label>
-                    <input type="number" id="hourAtt24" min="0" step="1" placeholder="6050" />
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="hourRate24">Success Rate / Hour (%)</label>
-                    <input type="number" id="hourRate24" min="0" max="100" step="0.01" placeholder="100.00" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3. Metrik 7 Days -->
-              <div class="cpaas-card" id="section7d">
-                <div class="cpaas-title">
-                  <span>3. Metrik CPAAS 7 Days</span>
-                  <span id="status7" class="badge-pill badge-ok">Menunggu angka</span>
-                </div>
-                <div class="cpaas-grid-2">
-                  <div class="cpaas-field">
-                    <label for="total7">Total Call Attempts (7D)</label>
-                    <input type="number" id="total7" min="0" step="1" placeholder="985400" />
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="avgRate7">Average Success Rate (%)</label>
-                    <input type="number" id="avgRate7" min="0" max="100" step="0.01" placeholder="99.85" />
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="hourAtt7">Call Attempts / Hour</label>
-                    <input type="number" id="hourAtt7" min="0" step="1" placeholder="5865" />
-                  </div>
-                  <div class="cpaas-field">
-                    <label for="hourRate7">Success Rate / Hour (%)</label>
-                    <input type="number" id="hourRate7" min="0" max="100" step="0.01" placeholder="99.92" />
-                  </div>
-                </div>
-              </div>
-
-              <!-- 4. Note & Submit -->
-              <div class="cpaas-card">
-                <div class="cpaas-title">
-                  <span>4. Catatan / Note</span>
-                  <span id="noteHint" class="cpaas-note-hint">Otomatis normal jika semua rate minimal 98%</span>
-                </div>
-                <div class="cpaas-field cpaas-mb-14">
-                  <textarea id="noteInput" rows="2" placeholder="Kosongkan jika normal -> otomatis: Normal, No Issue Performance (Success Rate >= 98%)"></textarea>
-                </div>
-                <button type="submit" id="btnSubmit" class="btn-submit">Simpan Laporan CPaaS</button>
-              </div>
-            </form>
+            <div class="qp-actions">
+              <button type="button" id="btnClearQp" class="btn-ghost">Bersihkan</button>
+              <button type="button" id="btnSubmit" class="btn-submit cpaas-btn-send" disabled>Kirim ke Spreadsheet</button>
+            </div>
           </div>
 
-          <!-- KOLOM KANAN: LIVE LOG SPREADSHEET -->
-          <div class="cpaas-card cpaas-live-panel">
-            <div class="cpaas-title">
-              <span>Live Data di Spreadsheet</span>
-              <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
+          <!-- KOLOM KANAN: LIVE STATUS SPREADSHEET (24H & 7D SEKALIGUS) -->
+          <div class="cpaas-live-col">
+            <!-- Panel Live 24 Hours -->
+            <div class="cpaas-card">
+              <div class="cpaas-title">
+                <span>Live: CPAAS 24 Hours</span>
+                <div class="cpaas-live-head-right">
+                  <span id="liveBadge24" class="badge-pill badge-info">Memuat...</span>
+                  <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
+                </div>
+              </div>
+              <div id="liveFeed24" class="live-list cpaas-live-compact">
+                <div class="live-empty">Memuat data 24 Hours...</div>
+              </div>
             </div>
 
-            <div class="live-tabs">
-              <button type="button" class="live-tab active" data-live="24H">24 Hours</button>
-              <button type="button" class="live-tab" data-live="7D">7 Days</button>
-            </div>
-
-            <div id="liveFeedContainer" class="live-list">
-              <div class="live-empty">Memuat data terbaru dari spreadsheet...</div>
+            <!-- Panel Live 7 Days -->
+            <div class="cpaas-card">
+              <div class="cpaas-title">
+                <span>Live: CPAAS 7 Days</span>
+                <span id="liveBadge7" class="badge-pill badge-info">Memuat...</span>
+              </div>
+              <div id="liveFeed7" class="live-list cpaas-live-compact">
+                <div class="live-empty">Memuat data 7 Days...</div>
+              </div>
             </div>
           </div>
 
