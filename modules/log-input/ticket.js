@@ -1,5 +1,6 @@
 let openTicketsData = [];
 let currentTicketMode = "new";
+let ticketSearchQuery = "";
 
 renderLayout("Log Input — Ticket CTS/IPDM", "ticket", loadTicketInitialData);
 
@@ -7,7 +8,29 @@ window.addEventListener("DOMContentLoaded", () => {
   autoDetectShift();
   if (getSavedPin()) loadTicketInitialData();
   else showAlert("Masukkan PIN di pojok kanan atas lalu klik Connect.", true);
+
+  // Update angka aging timer tiap 1 menit tanpa hit API
+  setInterval(() => {
+    if (openTicketsData.length > 0) renderOpenTicketsList();
+  }, 60000);
 });
+
+// Ambil nama operator yang dipilih saat login PIN Gate
+function getActiveOperator() {
+  if (typeof getSavedOperator === "function") return getSavedOperator() || "";
+  return localStorage.getItem("noc_operator") || localStorage.getItem("operatorName") || "";
+}
+
+function applyDefaultOperator() {
+  const op = getActiveOperator();
+  if (!op) return;
+  ["t_l1open", "u_l1closed"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const hasOption = [...sel.options].some(o => o.value === op);
+    if (hasOption) sel.value = op;
+  });
+}
 
 function autoDetectShift() {
   const shiftEl = document.getElementById("t_shift");
@@ -32,9 +55,9 @@ function setTicketMode(mode) {
   hideAlert();
 }
 
-async function loadTicketInitialData() {
+async function loadTicketInitialData(silent = false) {
   try {
-    showAlert("Memuat data tim & tiket Open...", false);
+    if (!silent) showAlert("Memuat data tim & tiket Open...", false);
     const res = await callApi("getInitialData");
 
     document.querySelectorAll(".member-select").forEach(sel => {
@@ -45,6 +68,8 @@ async function loadTicketInitialData() {
         res.members.map(m => `<option value="${m}">${m}</option>`).join("");
     });
 
+    applyDefaultOperator();
+
     openTicketsData = res.openTickets || [];
     const uSelect = document.getElementById("u_select");
     uSelect.innerHTML = openTicketsData.length === 0
@@ -53,10 +78,34 @@ async function loadTicketInitialData() {
         openTicketsData.map((t, idx) => `<option value="${idx}">${t.ticketNumber} | ${t.serviceImpact || t.ne || '-'} (${t.status})</option>`).join("");
 
     renderOpenTicketsList();
-    showAlert("Terhubung! Siap input atau update tiket.", false);
+    if (!silent) showAlert("Terhubung! Siap input atau update tiket.", false);
   } catch (err) {
     showAlert(err.message, true);
   }
+}
+
+// --- Live Search & Aging Timer ---
+function filterOpenTickets(val) {
+  ticketSearchQuery = (val || "").trim().toLowerCase();
+  renderOpenTicketsList();
+}
+
+function getAgingInfo(startTimeStr) {
+  if (!startTimeStr) return null;
+  const start = new Date(startTimeStr);
+  if (isNaN(start.getTime())) return null;
+
+  const diffMin = Math.max(0, Math.floor((Date.now() - start.getTime()) / 60000));
+  const hrs = Math.floor(diffMin / 60);
+  const mins = diffMin % 60;
+  const text = hrs > 0 ? `${hrs}j ${mins}m` : `${mins}m`;
+
+  // Threshold warna: >= 4 jam merah, >= 2 jam kuning
+  let level = "normal";
+  if (diffMin >= 240) level = "danger";
+  else if (diffMin >= 120) level = "warn";
+
+  return { text, level };
 }
 
 function renderOpenTicketsList() {
@@ -70,21 +119,63 @@ function renderOpenTicketsList() {
     return;
   }
 
-  // Tampilkan 8 tiket terbaru (urutan dibalik agar yang baru masuk di paling atas)
-  const latest = openTicketsData
-    .map((t, idx) => ({ ...t, _idx: idx }))
-    .reverse()
-    .slice(0, 8);
+  let items = openTicketsData.map((t, idx) => ({ ...t, _idx: idx })).reverse();
 
-  listEl.innerHTML = latest.map(t => `
-    <button type="button" class="noc-live-item" onclick="quickSelectTicket(${t._idx})">
-      <div class="noc-live-top">
-        <span class="noc-live-id">${t.ticketNumber}</span>
-        <span class="noc-live-status">${t.status || 'Open'}</span>
+  if (ticketSearchQuery) {
+    items = items.filter(t =>
+      (t.ticketNumber || "").toLowerCase().includes(ticketSearchQuery) ||
+      (t.serviceImpact || "").toLowerCase().includes(ticketSearchQuery) ||
+      (t.ne || "").toLowerCase().includes(ticketSearchQuery)
+    );
+  } else {
+    items = items.slice(0, 10);
+  }
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div class="noc-empty">Tiket "${ticketSearchQuery}" tidak ditemukan.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(t => {
+    const aging = getAgingInfo(t.startTime);
+    const agingHtml = aging
+      ? `<span class="noc-aging aging-${aging.level}">${aging.text}</span>`
+      : "";
+
+    return `
+      <div class="noc-live-item" onclick="quickSelectTicket(${t._idx})">
+        <div class="noc-live-top">
+          <span class="noc-live-id">${t.ticketNumber}</span>
+          <div class="noc-live-meta">
+            ${agingHtml}
+            <span class="noc-live-status">${t.status || 'Open'}</span>
+            <button type="button" class="noc-copy-btn" title="Copy Handover" onclick="copyTicketSummary(${t._idx}, event)">Copy</button>
+          </div>
+        </div>
+        <div class="noc-live-sub">${t.serviceImpact || t.ne || '-'}</div>
       </div>
-      <div class="noc-live-sub">${t.serviceImpact || t.ne || '-'}</div>
-    </button>
-  `).join("");
+    `;
+  }).join("");
+}
+
+function copyTicketSummary(idx, ev) {
+  if (ev) ev.stopPropagation();
+  const t = openTicketsData[idx];
+  if (!t) return;
+
+  const aging = getAgingInfo(t.startTime);
+  const text = [
+    `*Ticket:* ${t.ticketNumber}`,
+    `*Status:* ${t.status || "Open"}${aging ? ` (${aging.text})` : ""}`,
+    `*Impact:* ${t.serviceImpact || "-"}`,
+    `*NE:* ${t.ne || "-"}`,
+    `*Problem:* ${t.problem || "-"}`,
+    `*Action:* ${t.action || "-"}`
+  ].join("\n");
+
+  navigator.clipboard.writeText(text)
+    .then(() => showAlert(`Ringkasan ${t.ticketNumber} berhasil disalin ke clipboard!`, false))
+    .catch(() => showAlert("Gagal menyalin ke clipboard.", true));
 }
 
 function quickSelectTicket(idx) {
@@ -97,6 +188,7 @@ function quickSelectTicket(idx) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// --- Smart Quick Paste ---
 function parseBroadcast(raw) {
   if (!raw || raw.trim().length < 10) return;
 
@@ -124,10 +216,26 @@ function parseBroadcast(raw) {
   const regional = extract("Regional");
   const ne = extract("NE");
 
-  if (currentTicketMode === "new") {
-    // Cek duplikat terhadap daftar Open di Spreadsheet
-    const isDup = ticketId && openTicketsData.some(t => t.ticketNumber.toLowerCase() === ticketId.toLowerCase());
+  const foundIdx = ticketId
+    ? openTicketsData.findIndex(t => t.ticketNumber.toLowerCase() === ticketId.toLowerCase())
+    : -1;
 
+  // Smart Auto-Switch: kalau sedang di tab New tapi tiket sudah ada di Open, langsung pindah ke Update
+  if (currentTicketMode === "new" && foundIdx !== -1) {
+    setTicketMode("update");
+    document.getElementById("u_select").value = foundIdx;
+    fillTicketDetail();
+    if (clearTime) {
+      document.getElementById("u_endtime").value = clearTime;
+      const stEl = document.getElementById("u_status");
+      stEl.value = "Closed";
+      syncBadge(stEl, "st-");
+    }
+    showAlert(`Tiket ${ticketId} sudah ada di Open — otomatis pindah ke mode Update!`, false);
+    return;
+  }
+
+  if (currentTicketMode === "new") {
     if (ticketId) document.getElementById("t_number").value = ticketId;
 
     let fullImpact = serviceImpact;
@@ -151,13 +259,8 @@ function parseBroadcast(raw) {
     if (alarm) remarks.push("Alarm: " + alarm);
     if (remarks.length > 0) document.getElementById("t_remark").value = remarks.join(" | ");
 
-    if (isDup) {
-      showAlert("Perhatian: Tiket " + ticketId + " sudah ada di daftar Open! Cek tab Update agar tidak dobel.", true);
-    } else {
-      showAlert("Broadcast terbaca! Cek data & pilih L1 Open lalu klik Simpan.", false);
-    }
+    showAlert("Broadcast terbaca! Cek data & klik Simpan.", false);
   } else if (ticketId) {
-    const foundIdx = openTicketsData.findIndex(t => t.ticketNumber.toLowerCase() === ticketId.toLowerCase());
     if (foundIdx !== -1) {
       document.getElementById("u_select").value = foundIdx;
       fillTicketDetail();
@@ -167,9 +270,9 @@ function parseBroadcast(raw) {
         stEl.value = "Closed";
         syncBadge(stEl, "st-");
       }
-      showAlert("Tiket " + ticketId + " ditemukan! Lengkapi Action & PIC lalu klik Update.", false);
+      showAlert(`Tiket ${ticketId} ditemukan! Lengkapi Action & PIC lalu klik Update.`, false);
     } else {
-      showAlert("Tiket " + ticketId + " tidak ditemukan di daftar tiket Open.", true);
+      showAlert(`Tiket ${ticketId} tidak ditemukan di daftar tiket Open.`, true);
     }
   }
 }
@@ -186,15 +289,24 @@ function fillTicketDetail() {
   document.getElementById("u_problem").value = t.problem || "";
   document.getElementById("u_action").value = t.action || "";
   document.getElementById("u_remark").value = t.remark || "";
+  applyDefaultOperator();
 }
 
 async function handleNewTicket(e) {
   e.preventDefault();
+  const ticketNumber = document.getElementById("t_number").value.trim();
+
+  // Validasi duplikat sebelum kirim
+  const isDup = openTicketsData.some(t => t.ticketNumber.toLowerCase() === ticketNumber.toLowerCase());
+  if (isDup) {
+    return showAlert(`Tiket ${ticketNumber} sudah ada di daftar Open! Gunakan tab Update.`, true);
+  }
+
   const form = e.target;
   setLoading(form, true);
   try {
     const res = await callApi("submitNewTicket", {
-      ticketNumber: document.getElementById("t_number").value,
+      ticketNumber,
       serviceImpact: document.getElementById("t_impact").value,
       severity: document.getElementById("t_severity").value,
       ticketType: document.getElementById("t_type").value,
@@ -211,8 +323,10 @@ async function handleNewTicket(e) {
     showAlert(res.message, false);
     form.reset();
     autoDetectShift();
+    applyDefaultOperator();
+    syncBadge(document.getElementById("t_severity"), "sev-");
     clearPaste();
-    loadTicketInitialData();
+    loadTicketInitialData(true);
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -223,7 +337,21 @@ async function handleUpdateTicket(e) {
   e.preventDefault();
   const idx = document.getElementById("u_select").value;
   if (idx === "") return showAlert("Pilih tiket terlebih dahulu!", true);
+
   const t = openTicketsData[idx];
+  const status = document.getElementById("u_status").value;
+  const endTime = document.getElementById("u_endtime").value;
+  const ticketAction = document.getElementById("u_action").value.trim();
+
+  // Validasi khusus saat Closing
+  if (status === "Closed") {
+    if (!endTime) return showAlert("End Time wajib diisi jika status Closed!", true);
+    if (!ticketAction) return showAlert("Action wajib diisi sebelum menutup tiket!", true);
+    if (t.startTime && new Date(endTime) < new Date(t.startTime)) {
+      return showAlert("End Time tidak boleh lebih awal dari Start Time!", true);
+    }
+  }
+
   const form = e.target;
   setLoading(form, true);
   try {
@@ -231,19 +359,21 @@ async function handleUpdateTicket(e) {
       rowNum: t.rowNum,
       ticketNumber: t.ticketNumber,
       serviceImpact: document.getElementById("u_impact").value,
-      status: document.getElementById("u_status").value,
-      endTime: document.getElementById("u_endtime").value,
+      status,
+      endTime,
       l2Open: document.getElementById("u_l2open").value,
       l2Closed: document.getElementById("u_l2closed").value,
       l1Closed: document.getElementById("u_l1closed").value,
       problem: document.getElementById("u_problem").value,
-      ticketAction: document.getElementById("u_action").value, // <-- ubah dari action jadi ticketAction
+      ticketAction,
       remark: document.getElementById("u_remark").value
     });
     showAlert(res.message, false);
     form.reset();
+    applyDefaultOperator();
+    syncBadge(document.getElementById("u_status"), "st-");
     clearPaste();
-    loadTicketInitialData();
+    loadTicketInitialData(true);
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -253,7 +383,10 @@ async function handleUpdateTicket(e) {
 // --- UI Helpers ---
 function syncBadge(el, prefix) {
   if (!el) return;
-  el.className = prefix + el.value;
+  [...el.classList].forEach(c => {
+    if (c.startsWith(prefix)) el.classList.remove(c);
+  });
+  if (el.value) el.classList.add(prefix + el.value);
 }
 
 function fillNow(inputId) {
