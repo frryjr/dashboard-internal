@@ -6,49 +6,58 @@
   <title>Laporan CPaaS — NOC Dashboard</title>
   <link rel="stylesheet" href="../../assets/css/style.css" />
   <style>
-    .cpaas-wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .cpaas-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; }
-    .cpaas-title { font-size: 15px; font-weight: 700; color: #111827; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .cpaas-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .cpaas-field { display: flex; flex-direction: column; gap: 6px; }
-    .cpaas-field label { font-size: 12px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.03em; }
+    .cpaas-grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    .cpaas-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .cpaas-title { font-size: 14px; font-weight: 700; color: #111827; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cpaas-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cpaas-field { display: flex; flex-direction: column; gap: 5px; }
+    .cpaas-field label { font-size: 11.5px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.03em; }
     .cpaas-field input, .cpaas-field select, .cpaas-field textarea {
-      padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; color: #111827; background: #fff; font-family: inherit;
+      padding: 8px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13.5px; color: #111827; background: #fff; font-family: inherit;
     }
-    .cpaas-field input:focus, .cpaas-field select:focus, .cpaas-field textarea:focus {
-      outline: none; border-color: #111827;
-    }
-    .target-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .target-btn {
-      padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff;
-      font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; text-align: center; transition: all 0.15s;
-    }
+    .cpaas-field input:focus, .cpaas-field textarea:focus { outline: none; border-color: #111827; }
+
+    /* Quick Paste Zone */
+    .qp-zone { border: 1.5px dashed #9ca3af; background: #f9fafb; }
+    .qp-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: space-between; align-items: center; }
+    .btn-dark { padding: 8px 14px; background: #111827; color: #fff; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { padding: 7px 12px; background: #fff; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-ghost:hover { background: #f3f4f6; }
+
+    /* Target Tabs */
+    .target-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .target-btn { padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 7px; background: #fff; font-size: 12.5px; font-weight: 600; color: #374151; cursor: pointer; }
     .target-btn.active { background: #111827; color: #fff; border-color: #111827; }
+
     .inline-input { display: flex; gap: 8px; }
     .inline-input input { flex: 1; }
-    .btn-mini {
-      padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb;
-      font-size: 12px; font-weight: 600; color: #111827; cursor: pointer; white-space: nowrap;
-    }
-    .btn-mini:hover { background: #f3f4f6; }
-    .preview-box {
-      background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 8px; padding: 12px 14px;
-      font-size: 12.5px; color: #374151; display: flex; flex-direction: column; gap: 4px; margin-top: 12px;
-    }
-    .badge-pill {
-      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
+    .preview-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 7px; padding: 10px 12px; font-size: 12px; color: #374151; display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+
+    .badge-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-warn { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #e0e7ff; color: #3730a3; }
     .note-alert { border-color: #dc2626 !important; background: #fef2f2 !important; }
-    .btn-submit {
-      width: 100%; padding: 12px; background: #111827; color: #fff; border: none; border-radius: 8px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
-    }
-    .btn-submit:hover { opacity: 0.92; }
+
+    .btn-submit { width: 100%; padding: 11px; background: #111827; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .hidden { display: none !important; }
-    @media (max-width: 720px) {
+
+    /* Live Feed Panel */
+    .live-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .live-tab { flex: 1; padding: 7px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .live-tab.active { background: #111827; color: #fff; border-color: #111827; }
+    .live-list { display: flex; flex-direction: column; gap: 10px; max-height: 680px; overflow-y: auto; }
+    .live-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 11px 12px; background: #fff; font-size: 12px; }
+    .live-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; color: #111827; }
+    .live-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: #f9fafb; padding: 7px 9px; border-radius: 6px; margin: 6px 0; }
+    .live-note { color: #4b5563; font-size: 11.5px; }
+    .live-empty { text-align: center; color: #6b7280; padding: 24px 10px; font-size: 12.5px; }
+
+    @media (max-width: 980px) {
+      .cpaas-grid-main { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
       .cpaas-grid-2, .target-tabs { grid-template-columns: 1fr; }
     }
   </style>
@@ -57,55 +66,155 @@
   <div class="layout">
     <main class="main">
       <div class="content">
-        <div class="cpaas-wrap">
-          <form id="cpaasForm">
+        <div class="cpaas-grid-main">
 
-            <!-- 1. Konfigurasi Umum -->
-            <div class="cpaas-card" style="margin-bottom: 16px;">
+          <!-- KOLOM KIRI: QUICK PASTE + FORM -->
+          <div>
+            <!-- Quick Paste -->
+            <div class="cpaas-card qp-zone">
               <div class="cpaas-title">
-                <span>1. Target &amp; Waktu Pelaporan</span>
-                <span id="shiftBadge" class="badge-pill badge-ok">Shift -</span>
+                <span>Quick Paste Teks Laporan CPaaS</span>
+                <span id="qpStatus" class="badge-pill badge-info">Auto-Detect 24H / 7D</span>
               </div>
-
-              <div class="cpaas-field" style="margin-bottom: 14px;">
-                <label>Target Sheet</label>
-                <div class="target-tabs" id="targetTabs">
-                  <button type="button" class="target-btn active" data-target="BOTH">Keduanya (24H &amp; 7D)</button>
-                  <button type="button" class="target-btn" data-target="24H">CPAAS 24 Hours</button>
-                  <button type="button" class="target-btn" data-target="7D">CPAAS 7 Days</button>
-                </div>
-                <input type="hidden" id="targetSheet" value="BOTH" />
+              <div class="cpaas-field">
+                <textarea id="quickPasteInput" rows="4" placeholder="Paste teks laporan CPaaS di sini (24 Hours, 7 Days, atau keduanya)..."></textarea>
               </div>
-
-              <div class="cpaas-grid-2">
-                <div class="cpaas-field">
-                  <label for="waktuCek">Waktu Cek (WIB — DD/MM/YYYY HH:MM:SS)</label>
-                  <div class="inline-input">
-                    <input type="text" id="waktuCek" placeholder="06/12/2026 06:00:00" required />
-                    <button type="button" id="btnNow" class="btn-mini">Sekarang</button>
-                  </div>
-                </div>
-
-                <div class="cpaas-field">
-                  <label for="picSelect">PIC</label>
-                  <input type="text" id="picSelect" list="picList" placeholder="Ketik atau pilih PIC" required />
-                  <datalist id="picList"></datalist>
-                </div>
-              </div>
-
-              <div class="preview-box" id="periodePreview">
-                <div><strong>Periode 24H:</strong> <span id="prev24">-</span></div>
-                <div><strong>Periode 7D:</strong> <span id="prev7">-</span></div>
+              <div class="qp-actions">
+                <button type="button" id="btnClearQp" class="btn-ghost">Bersihkan</button>
+                <button type="button" id="btnParseQp" class="btn-dark">Parse ke Form</button>
               </div>
             </div>
 
-            <!-- 2. Data 24 Hours -->
-            <div class="cpaas-card" id="section24h" style="margin-bottom: 16px;">
-              <div class="cpaas-title">
-                <span>2. Metrik CPAAS 24 Hours</span>
-                <span id="status24" class="badge-pill badge-ok">Menunggu angka</span>
+            <form id="cpaasForm">
+              <!-- 1. Target & Waktu -->
+              <div class="cpaas-card">
+                <div class="cpaas-title">
+                  <span>1. Target &amp; Waktu Pelaporan</span>
+                  <span id="shiftBadge" class="badge-pill badge-ok">Shift -</span>
+                </div>
+
+                <div class="cpaas-field" style="margin-bottom: 12px;">
+                  <label>Target Sheet</label>
+                  <div class="target-tabs" id="targetTabs">
+                    <button type="button" class="target-btn active" data-target="BOTH">Keduanya (24H &amp; 7D)</button>
+                    <button type="button" class="target-btn" data-target="24H">CPAAS 24 Hours</button>
+                    <button type="button" class="target-btn" data-target="7D">CPAAS 7 Days</button>
+                  </div>
+                  <input type="hidden" id="targetSheet" value="BOTH" />
+                </div>
+
+                <div class="cpaas-grid-2">
+                  <div class="cpaas-field">
+                    <label for="waktuCek">Waktu Cek (WIB)</label>
+                    <div class="inline-input">
+                      <input type="text" id="waktuCek" placeholder="06/12/2026 06:00:00" required />
+                      <button type="button" id="btnNow" class="btn-ghost">Sekarang</button>
+                    </div>
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="picSelect">PIC</label>
+                    <input type="text" id="picSelect" list="picList" placeholder="Ketik atau pilih PIC" required />
+                    <datalist id="picList"></datalist>
+                  </div>
+                </div>
+
+                <div class="preview-box">
+                  <div><strong>Periode 24H:</strong> <span id="prev24">-</span></div>
+                  <div><strong>Periode 7D:</strong> <span id="prev7">-</span></div>
+                </div>
               </div>
-              <div class="cpaas-grid-2">
-                <div class="cpaas-field">
-                  <label for="total24">Total Call Attempts (24 Hours)</label>
-                  <input type
+
+              <!-- 2. Metrik 24 Hours -->
+              <div class="cpaas-card" id="section24h">
+                <div class="cpaas-title">
+                  <span>2. Metrik CPAAS 24 Hours</span>
+                  <span id="status24" class="badge-pill badge-ok">Menunggu angka</span>
+                </div>
+                <div class="cpaas-grid-2">
+                  <div class="cpaas-field">
+                    <label for="total24">Total Call Attempts (24H)</label>
+                    <input type="number" id="total24" min="0" step="1" placeholder="145200" />
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="avgRate24">Average Success Rate (%)</label>
+                    <input type="number" id="avgRate24" min="0" max="100" step="0.01" placeholder="99.91" />
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="hourAtt24">Call Attempts / Hour</label>
+                    <input type="number" id="hourAtt24" min="0" step="1" placeholder="6050" />
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="hourRate24">Success Rate / Hour (%)</label>
+                    <input type="number" id="hourRate24" min="0" max="100" step="0.01" placeholder="100.00" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Metrik 7 Days -->
+              <div class="cpaas-card" id="section7d">
+                <div class="cpaas-title">
+                  <span>3. Metrik CPAAS 7 Days</span>
+                  <span id="status7" class="badge-pill badge-ok">Menunggu angka</span>
+                </div>
+                <div class="cpaas-grid-2">
+                  <div class="cpaas-field">
+                    <label for="total7">Total Call Attempts (7D)</label>
+                    <input type="number" id="total7" min="0" step="1" placeholder="985400" />
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="avgRate7">Average Success Rate (%)</label>
+                    <input type="number" id="avgRate7" min="0" max="100" step="0.01" placeholder="99.85" />
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="hourAtt7">Call Attempts / Hour</label>
+                    <input type="number" id="hourAtt7" min="0" step="1" placeholder="5865" />
+                  </div>
+                  <div class="cpaas-field">
+                    <label for="hourRate7">Success Rate / Hour (%)</label>
+                    <input type="number" id="hourRate7" min="0" max="100" step="0.01" placeholder="99.92" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. Note & Submit -->
+              <div class="cpaas-card">
+                <div class="cpaas-title">
+                  <span>4. Catatan / Note</span>
+                  <span id="noteHint" style="font-size: 11.5px; font-weight: 500; color: #6b7280;">Otomatis normal jika semua rate minimal 98%</span>
+                </div>
+                <div class="cpaas-field" style="margin-bottom: 14px;">
+                  <textarea id="noteInput" rows="2" placeholder="Kosongkan jika normal -> otomatis: Normal, No Issue Performance (Success Rate >= 98%)"></textarea>
+                </div>
+                <button type="submit" id="btnSubmit" class="btn-submit">Simpan Laporan CPaaS</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- KOLOM KANAN: LIVE LOG SPREADSHEET -->
+          <div class="cpaas-card" style="position: sticky; top: 16px;">
+            <div class="cpaas-title">
+              <span>Live Data di Spreadsheet</span>
+              <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
+            </div>
+
+            <div class="live-tabs">
+              <button type="button" class="live-tab active" data-live="24H">24 Hours</button>
+              <button type="button" class="live-tab" data-live="7D">7 Days</button>
+            </div>
+
+            <div id="liveFeedContainer" class="live-list">
+              <div class="live-empty">Memuat data terbaru dari spreadsheet...</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/api.js"></script>
+  <script src="../../assets/js/sidebar.js"></script>
+  <script src="../../modules/log-input/cpaas.js"></script>
+</body>
+</html>
