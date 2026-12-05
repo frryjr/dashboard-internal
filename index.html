@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Internal</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #111; }
+    .hidden { display: none; }
+    input, button { padding: 8px 12px; font-size: 14px; }
+    pre { background: #f4f4f4; padding: 12px; overflow-x: auto; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Input PIN -->
+  <div id="login-box">
+    <h2>Masuk Dashboard</h2>
+    <input type="password" id="pin-input" placeholder="Masukkan PIN">
+    <button onclick="simpanPin()">Masuk</button>
+    <p id="login-msg" style="color: red;"></p>
+  </div>
+
+  <!-- Layar Utama -->
+  <div id="app-box" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Dashboard Internal</h2>
+      <button onclick="logout()">Keluar</button>
+    </div>
+    <button onclick="tesBacaData()">Tes Baca Data (Test_API)</button>
+    <pre id="output">Klik tombol di atas untuk tes koneksi...</pre>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    function cekLogin() {
+      const adaPin = Boolean(getPin());
+      document.getElementById("login-box").classList.toggle("hidden", adaPin);
+      document.getElementById("app-box").classList.toggle("hidden", !adaPin);
+    }
+
+    function simpanPin() {
+      const pin = document.getElementById("pin-input").value.trim();
+      if (!pin) return;
+      localStorage.setItem("dashboard_pin", pin);
+      cekLogin();
+      tesBacaData();
+    }
+
+    function logout() {
+      localStorage.removeItem("dashboard_pin");
+      document.getElementById("pin-input").value = "";
+      cekLogin();
+    }
+
+    async function tesBacaData() {
+      const out = document.getElementById("output");
+      out.textContent = "Loading...";
+      const hasil = await getData("test");
+
+      if (hasil.status === "error" && hasil.message.includes("PIN")) {
+        logout();
+        document.getElementById("login-msg").textContent = hasil.message;
+        return;
+      }
+      out.textContent = JSON.stringify(hasil, null, 2);
+    }
+
+    cekLogin();
+  </script>
+</body>
+</html>
