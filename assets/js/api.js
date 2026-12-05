@@ -73,7 +73,7 @@ function initPinGate() {
       inputsWrap.classList.remove('shake');
       void inputsWrap.offsetWidth; // reset animasi
       inputsWrap.classList.add('shake');
-      statusEl.textContent = 'PIN salah, coba lagi.';
+      statusEl.textContent = err.message || 'PIN salah, coba lagi.';
 
       inputs.forEach((el) => {
         el.disabled = false;
