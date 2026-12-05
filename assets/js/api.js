@@ -1,5 +1,5 @@
 // === KONFIGURASI PIN GATE ===
-const PIN_LENGTH = 4; // Sesuai SECRET_PIN '1234' di Config.gs
+const PIN_LENGTH = 4; // Sesuai SECRET_PIN 
 const PIN_STORAGE_KEY = 'noc_dashboard_pin';
 
 function getSavedPin() {
