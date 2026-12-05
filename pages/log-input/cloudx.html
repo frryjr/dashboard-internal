@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudX Grafana — NOC Dashboard</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <main class="main">
+    <div class="content">
+      <div id="alertBox" class="alert"></div>
+
+      <form id="formCloudX" onsubmit="handleCloudX(event)">
+        <div class="paste-box">
+          <label>
+            <span>⚡ Copas Data CloudX Grafana (Multi-baris Tab / Koma / Titik Koma)</span>
+            <button type="button" class="btn-clear-paste" onclick="document.getElementById('cloudxPaste').value=''">Bersihkan</button>
+          </label>
+          <textarea id="cloudxPaste" style="min-height:180px;" placeholder="Tempel (Cmd+V) baris data CloudX dari Grafana / Excel di sini..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Simpan Data CloudX</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/api.js"></script>
+  <script src="../../assets/js/sidebar.js"></script>
+  <script src="../../modules/log-input/cloudx.js"></script>
+</body>
+</html>
