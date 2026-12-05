@@ -1540,3 +1540,57 @@ select.st-Closed { border-left: 4px solid #10b981; }
     width: 100%;
   }
 }
+
+/* =========================================================
+   MODUL LAPORAN CPAAS
+   ========================================================= */
+
+.cpaas-btn-send {
+  width: auto;
+  flex: 1;
+}
+
+.cpaas-live-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cpaas-live-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpaas-live-compact {
+  max-height: 290px;
+}
+
+.live-item-latest {
+  border-left: 3px solid #16a34a;
+}
+
+.live-periode {
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.preview-block {
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.preview-note {
+  font-size: 11.5px;
+  color: #374151;
+}
