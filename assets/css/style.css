@@ -456,7 +456,7 @@ a.menu-card:hover,
 }
 
 /* =========================================================
-   6. PIN GATE OVERLAY (LOGO B BERNAFAS)
+   6. PIN GATE OVERLAY (LOGO B BULAT, BERNAFAS & MUTER 3D)
    ========================================================= */
 #pin-gate {
   position: fixed;
@@ -468,6 +468,7 @@ a.menu-card:hover,
   align-items: center;
   justify-content: center;
   padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -479,54 +480,100 @@ a.menu-card:hover,
 
 .pin-logo-wrap {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 104px;
+  height: 104px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 28px;
+  perspective: 700px; /* Biar efek putar sampingnya kerasa 3D */
 }
 
 .pin-logo-ring {
   position: absolute;
   inset: 0;
-  border-radius: 26px;
+  border-radius: 50%;
   border: 1.5px solid rgba(10, 10, 10, 0.16);
   animation: breatheRing 3.4s ease-in-out infinite;
 }
 
 .pin-logo-core {
   position: relative;
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
   background: #0a0a0a;
   color: #ffffff;
-  font-size: 30px;
+  font-size: 38px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-  animation: breatheCore 3.4s ease-in-out infinite;
-  transition: background-color 0.25s ease, transform 0.2s ease;
+  transform-style: preserve-3d;
+  animation:
+    breatheCore 3.4s ease-in-out infinite,
+    spinSideways 5s linear infinite;
+  transition: background-color 0.25s ease;
   user-select: none;
 }
 
-#pin-gate.is-loading .pin-logo-core { animation: breatheCore 1s ease-in-out infinite; }
-#pin-gate.is-loading .pin-logo-ring { animation: breatheRing 1s ease-in-out infinite; }
-#pin-gate.is-error .pin-logo-core { background: #dc2626; }
-#pin-gate.is-error .pin-logo-ring { border-color: rgba(220, 38, 38, 0.35); }
-#pin-gate.is-success .pin-logo-core { background: #16a34a; transform: scale(1.08); }
+/* State Loading: nafas & putaran jadi lebih cepat */
+#pin-gate.is-loading .pin-logo-core {
+  animation:
+    breatheCore 1s ease-in-out infinite,
+    spinSideways 1.4s linear infinite;
+}
+#pin-gate.is-loading .pin-logo-ring {
+  animation: breatheRing 1s ease-in-out infinite;
+}
 
+/* State Error */
+#pin-gate.is-error .pin-logo-core {
+  background: #dc2626;
+}
+#pin-gate.is-error .pin-logo-ring {
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+/* State Success */
+#pin-gate.is-success .pin-logo-core {
+  background: #16a34a;
+  animation: none;
+  scale: 1.1;
+}
+
+/* Animasi Nafas (pakai properti `scale` biar nggak bentrok sama `transform`) */
 @keyframes breatheCore {
-  0%, 100% { transform: scale(1); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.10); }
-  50% { transform: scale(1.06); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.18); }
+  0%, 100% {
+    scale: 1;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.10);
+  }
+  50% {
+    scale: 1.07;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.18);
+  }
 }
 
 @keyframes breatheRing {
-  0%, 100% { transform: scale(0.96); opacity: 0.2; }
-  50% { transform: scale(1.22); opacity: 0.75; }
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.75;
+  }
+}
+
+/* Animasi Muter ke Samping (Sumbu Y) */
+@keyframes spinSideways {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
 }
 
 .pin-title {
@@ -572,9 +619,21 @@ a.menu-card:hover,
   transform: translateY(-2px);
 }
 
-#pin-gate.is-error .pin-box { border-color: #dc2626; }
-.pin-status { margin-top: 18px; min-height: 20px; font-size: 13px; font-weight: 500; color: #737373; }
-#pin-gate.is-error .pin-status { color: #dc2626; }
+#pin-gate.is-error .pin-box {
+  border-color: #dc2626;
+}
+
+.pin-status {
+  margin-top: 18px;
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #737373;
+}
+
+#pin-gate.is-error .pin-status {
+  color: #dc2626;
+}
 
 @keyframes pinShake {
   0%, 100% { transform: translateX(0); }
