@@ -151,9 +151,8 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
 
       /* Main Content otomatis melar saat sidebar hide */
       .main {
-        margin-left: 0 !important;
-        width: 100% !important;
-        transition: margin-left 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-left: 0 !important;
+      width: 100% !important;
       }
       @media (min-width: 769px) {
         body.sb-pinned .main {
@@ -164,41 +163,14 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
 
       /* Backdrop khusus Mobile / Layar Kecil */
       .sb-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.4);
-        backdrop-filter: blur(2px);
-        z-index: 9998;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.22s ease;
-      }
-
-      /* Penyesuaian khusus HP (<= 768px) */
-      @media (max-width: 768px) {
-        .sb-edge-sensor, .sb-edge-pill, .sb-pin-btn {
-          display: none !important;
-        }
-        .sb-close-btn {
-          display: inline-flex !important;
-        }
-        .sidebar {
-          width: min(260px, 82vw) !important;
-          padding: 14px 12px !important;
-        }
-        .sidebar .nav-link,
-        .sidebar .group-toggle {
-          font-size: 14px !important;
-          padding: 11px 10px !important; /* Lebih nyaman disentuh jempol */
-        }
-        body.sb-open .sb-backdrop {
-          opacity: 1;
-          pointer-events: auto;
-        }
-        .sb-hint .sb-shortcut {
-          display: none; /* Sembunyikan shortcut keyboard di HP */
-        }
-      }
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 9998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
 
       /* Footer hint shortcut */
       .sb-hint {
