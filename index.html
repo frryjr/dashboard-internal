@@ -1,49 +1,392 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tes Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOC Dashboard — Log Input</title>
   <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
-    input, button { padding: 8px 12px; font-size: 14px; }
-    pre { background: #f4f4f4; padding: 12px; border: 1px solid #ddd; white-space: pre-wrap; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #ffffff; color: #111111; display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar { width: 230px; border-right: 1px solid #e5e5e5; background: #fafafa; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; transition: width 0.2s, padding 0.2s; }
+    .sidebar.collapsed { width: 0; padding: 0; overflow: hidden; border-right: none; }
+    .brand { font-size: 15px; font-weight: 800; letter-spacing: 0.4px; padding: 4px 8px; }
+    .menu-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #666; padding: 6px 10px; }
+    .submenu { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn { text-align: left; background: transparent; border: none; padding: 9px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; color: #222; }
+    .nav-btn:hover { background: #eaeaea; }
+    .nav-btn.active { background: #111111; color: #ffffff; font-weight: 600; }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 56px; border-bottom: 1px solid #e5e5e5; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .btn-outline { border: 1px solid #d4d4d4; background: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .pin-box { display: flex; gap: 6px; align-items: center; }
+    .pin-box input { width: 110px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+
+    .content { padding: 24px; max-width: 760px; width: 100%; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .sub-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+    .sub-btn { flex: 1; padding: 9px; border: 1px solid #d4d4d4; border-radius: 6px; background: #fff; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .sub-btn.active { background: #111; color: #fff; border-color: #111; }
+
+    .paste-box { background: #fafafa; border: 1.5px dashed #111; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+    .paste-box label { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .paste-box textarea { min-height: 80px; font-family: ui-monospace, monospace; font-size: 12px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #333; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+    textarea { resize: vertical; min-height: 64px; }
+
+    .btn-submit { width: 100%; padding: 11px; background: #111; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; display: none; }
+    .alert.success { display: block; background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+    .alert.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
   </style>
 </head>
 <body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">NOC DASHBOARD</div>
+    <div>
+      <div class="menu-label">Log Input</div>
+      <div class="submenu">
+        <button class="nav-btn active" onclick="switchMenu('ticket', this)">1. Ticket CTS/IPDM</button>
+        <button class="nav-btn" onclick="switchMenu('cpaas', this)">2. CPaaS</button>
+        <button class="nav-btn" onclick="switchMenu('cloudx', this)">3. CloudX Grafana</button>
+      </div>
+    </div>
+  </aside>
 
-  <h2>Tes Koneksi GAS</h2>
-  
-  <input type="password" id="pin" placeholder="Masukkan PIN GAS">
-  <button onclick="tesKoneksi()">Tes Baca Data</button>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn-outline" onclick="document.getElementById('sidebar').classList.toggle('collapsed')">☰</button>
+        <strong id="pageTitle">Log Input — Ticket CTS/IPDM</strong>
+      </div>
+      <div class="pin-box">
+        <input type="password" id="pinInput" placeholder="PIN Akses" />
+        <button class="btn-outline" onclick="applyPin()">Connect</button>
+      </div>
+    </header>
 
-  <pre id="hasil">Belum dites...</pre>
+    <div class="content">
+      <div id="alertBox" class="alert"></div>
 
+      <!-- SUB-MENU 1: TICKET -->
+      <section id="menu-ticket" class="section active">
+        <div class="sub-toggle">
+          <button class="sub-btn active" id="btnModeNew" onclick="setTicketMode('new')">+ Buat Tiket Baru</button>
+          <button class="sub-btn" id="btnModeUpdate" onclick="setTicketMode('update')">Update / Close Tiket</button>
+        </div>
+
+        <div class="paste-box">
+          <label>
+            <span>⚡ Quick Paste Broadcast (Otomatis Isi Form)</span>
+            <button type="button" class="btn-outline" style="padding:2px 8px;font-size:11px;" onclick="document.getElementById('quickPaste').value=''">Bersihkan</button>
+          </label>
+          <textarea id="quickPaste" oninput="parseBroadcast(this.value)" placeholder="Tempel teks broadcast (Ticket ID : ... Service Impact : ...)"></textarea>
+        </div>
+
+        <form id="formNewTicket" onsubmit="handleNewTicket(event)">
+          <div class="row-2">
+            <div class="form-group"><label>Ticket Number *</label><input id="t_number" required /></div>
+            <div class="form-group">
+              <label>Severity *</label>
+              <select id="t_severity" required>
+                <option value="MINOR">MINOR</option>
+                <option value="MAJOR">MAJOR</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Service Impact *</label><textarea id="t_impact" required></textarea></div>
+          <div class="row-2">
+            <div class="form-group"><label>Ticket Type</label><input id="t_type" /></div>
+            <div class="form-group"><label>Service Type</label><input id="t_service" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Start Time</label><input type="datetime-local" id="t_start" /></div>
+            <div class="form-group"><label>NE</label><input id="t_ne" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Region</label><input id="t_region" /></div>
+            <div class="form-group">
+              <label>Shift *</label>
+              <select id="t_shift"><option value="1">Shift 1</option><option value="2">Shift 2</option></select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>L1 Open (PIC) *</label><select id="t_l1open" class="member-select" required></select></div>
+            <div class="form-group"><label>Assignee</label><select id="t_assignee" class="member-select-opt"></select></div>
+          </div>
+          <div class="form-group"><label>Problem / Rootcause</label><textarea id="t_problem"></textarea></div>
+          <div class="form-group"><label>Remark</label><input id="t_remark" /></div>
+          <button type="submit" class="btn-submit">Simpan Tiket Baru</button>
+        </form>
+
+        <form id="formUpdateTicket" style="display:none;" onsubmit="handleUpdateTicket(event)">
+          <div class="form-group"><label>Pilih Tiket Open *</label><select id="u_select" onchange="fillTicketDetail()" required></select></div>
+          <div class="form-group"><label>Service Impact</label><input id="u_impact" /></div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Status *</label>
+              <select id="u_status"><option value="Open">Open</option><option value="Resolved">Resolved</option><option value="Closed">Closed</option></select>
+            </div>
+            <div class="form-group"><label>End Time</label><input type="datetime-local" id="u_endtime" /></div>
+          </div>
+          <div class="form-group"><label>L2 Open</label><select id="u_l2open" class="member-select-opt"></select></div>
+          <div class="form-group"><label>Problem / Rootcause</label><textarea id="u_problem"></textarea></div>
+          <div class="form-group"><label>Action</label><textarea id="u_action"></textarea></div>
+          <div class="form-group"><label>Remark</label><input id="u_remark" /></div>
+          <button type="submit" class="btn-submit">Update Tiket</button>
+        </form>
+      </section>
+
+      <!-- SUB-MENU 2: CPAAS -->
+      <section id="menu-cpaas" class="section">
+        <form id="formCpaas" onsubmit="handleCpaas(event)">
+          <div class="row-2">
+            <div class="form-group">
+              <label>Jenis Laporan *</label>
+              <select id="c_type"><option value="24H">CPAAS 24 Hours</option><option value="7D">CPAAS 7 Days</option></select>
+            </div>
+            <div class="form-group"><label>Tanggal *</label><input type="date" id="c_date" required /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>SHIFT *</label>
+              <select id="c_shift"><option value="Shift 1">Shift 1</option><option value="Shift 2">Shift 2</option></select>
+            </div>
+            <div class="form-group"><label>PERIODE *</label><input id="c_periode" required placeholder="06:00 - 07:00" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Total Call Attempts *</label><input type="number" id="c_total" required /></div>
+            <div class="form-group"><label>Average Success Rate *</label><input id="c_avg" required placeholder="98.5%" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Call Attempts / Hour *</label><input type="number" id="c_hourly" required /></div>
+            <div class="form-group"><label>Success Rate / Hour *</label><input id="c_hourly_rate" required placeholder="99.1%" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>PIC *</label><select id="c_pic" class="member-select" required></select></div>
+            <div class="form-group"><label>NOTE</label><input id="c_note" placeholder="Normal / Anomali" /></div>
+          </div>
+          <button type="submit" class="btn-submit">Kirim Laporan CPAAS</button>
+        </form>
+      </section>
+
+      <!-- SUB-MENU 3: CLOUDX -->
+      <section id="menu-cloudx" class="section">
+        <div class="paste-box">
+          <label><span>⚡ Copas Data CloudX Grafana (Multi-baris Tab / Koma)</span></label>
+          <textarea id="cloudxPaste" style="min-height:150px;" placeholder="Tempel (Cmd+V) baris data CloudX di sini..."></textarea>
+        </div>
+        <button class="btn-submit" id="btnCloudX" onclick="handleCloudX()">Simpan Data CloudX</button>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
   <script>
-    // GANTI BARIS DI BAWAH INI DENGAN URL /exec LO
-    const API_URL = "TEMPEL_URL_GAS_LO_DI_SINI";
+    let openTicketsData = [];
+    let currentTicketMode = "new";
 
-    async function tesKoneksi() {
-      const box = document.getElementById("hasil");
-      const pin = document.getElementById("pin").value.trim();
-
-      if (!pin) {
-        box.textContent = "Isi PIN dulu bray!";
-        return;
+    window.onload = () => {
+      document.getElementById("c_date").valueAsDate = new Date();
+      const saved = getSavedPin();
+      if (saved) {
+        document.getElementById("pinInput").value = saved;
+        loadInitialData();
+      } else {
+        showAlert("Masukkan PIN di pojok kanan atas lalu klik Connect.", true);
       }
+    };
 
-      box.textContent = "Lagi ngambil data...";
+    function applyPin() {
+      savePin(document.getElementById("pinInput").value);
+      loadInitialData();
+    }
 
+    function switchMenu(name, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("menu-" + name).classList.add("active");
+      btn.classList.add("active");
+      const titles = { ticket: "Log Input — Ticket CTS/IPDM", cpaas: "Log Input — CPaaS", cloudx: "Log Input — CloudX Grafana" };
+      document.getElementById("pageTitle").textContent = titles[name];
+      hideAlert();
+    }
+
+    function setTicketMode(mode) {
+      currentTicketMode = mode;
+      document.getElementById("btnModeNew").classList.toggle("active", mode === "new");
+      document.getElementById("btnModeUpdate").classList.toggle("active", mode === "update");
+      document.getElementById("formNewTicket").style.display = mode === "new" ? "block" : "none";
+      document.getElementById("formUpdateTicket").style.display = mode === "update" ? "block" : "none";
+      hideAlert();
+    }
+
+    async function loadInitialData() {
       try {
-        const url = `${API_URL}?pin=${encodeURIComponent(pin)}&menu=test`;
-        const res = await fetch(url);
-        const data = await res.json();
-        box.textContent = JSON.stringify(data, null, 2);
+        showAlert("Menghubungkan ke Google Sheets...", false);
+        const res = await callApi("getInitialData");
+        document.querySelectorAll(".member-select").forEach(sel => {
+          sel.innerHTML = res.members.map(m => `<option value="${m}">${m}</option>`).join("");
+        });
+        document.querySelectorAll(".member-select-opt").forEach(sel => {
+          sel.innerHTML = `<option value="">-- Kosong --</option>` + res.members.map(m => `<option value="${m}">${m}</option>`).join("");
+        });
+        openTicketsData = res.openTickets || [];
+        const uSelect = document.getElementById("u_select");
+        uSelect.innerHTML = openTicketsData.length === 0
+          ? `<option value="">Tidak ada tiket Open</option>`
+          : `<option value="">-- Pilih Ticket Number --</option>` + openTicketsData.map((t, i) => `<option value="${i}">${t.ticketNumber} | ${t.serviceImpact || '-'}</option>`).join("");
+        showAlert("Terhubung! Siap input data.", false);
       } catch (err) {
-        box.textContent = "GAGAL: " + err.message;
+        showAlert(err.message, true);
       }
     }
-  </script>
 
+    function parseBroadcast(raw) {
+      if (!raw || raw.trim().length < 10) return;
+      const keys = "Ticket ID|Alarm|Corporate|Service Impact|KPI Impact|APN|Severity|Start Time|Clear Time|Regional|NE|Thanks & Regards";
+      const extract = k => {
+        const m = raw.match(new RegExp(k + "\\s*:\\s*([\\s\\S]*?)(?=\\s+(?:" + keys + ")\\s*(?::|$)|$)", "i"));
+        return m ? m[1].replace(/\s+/g, " ").trim() : "";
+      };
+      const toDT = s => { const m = s.match(/(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/); return m ? `${m[1]}T${m[2]}` : ""; };
+
+      const ticketId = extract("Ticket ID"), alarm = extract("Alarm"), corp = extract("Corporate");
+      const impact = extract("Service Impact"), kpi = extract("KPI Impact"), apn = extract("APN");
+      const sev = extract("Severity").toUpperCase(), start = toDT(extract("Start Time")), clear = toDT(extract("Clear Time"));
+      const reg = extract("Regional"), ne = extract("NE");
+
+      if (currentTicketMode === "new") {
+        if (ticketId) document.getElementById("t_number").value = ticketId;
+        let full = impact;
+        if (kpi) full += (full ? " | KPI Impact : " : "KPI Impact : ") + kpi;
+        if (apn) full += (full ? " | APN : " : "APN : ") + apn;
+        if (full) document.getElementById("t_impact").value = full;
+        if (alarm) document.getElementById("t_type").value = "Alarm/Event";
+        if (apn) document.getElementById("t_service").value = "APN";
+        if (["MINOR", "MAJOR", "CRITICAL"].includes(sev)) document.getElementById("t_severity").value = sev;
+        if (start) document.getElementById("t_start").value = start;
+        if (reg) document.getElementById("t_region").value = reg;
+        if (ne) document.getElementById("t_ne").value = ne;
+        const rem = [corp ? "Corporate: " + corp : "", alarm ? "Alarm: " + alarm : ""].filter(Boolean).join(" | ");
+        if (rem) document.getElementById("t_remark").value = rem;
+        showAlert("Broadcast terbaca! Cek form lalu klik Simpan.", false);
+      } else if (ticketId) {
+        const idx = openTicketsData.findIndex(t => t.ticketNumber.toLowerCase() === ticketId.toLowerCase());
+        if (idx !== -1) {
+          document.getElementById("u_select").value = idx;
+          fillTicketDetail();
+          if (clear) { document.getElementById("u_endtime").value = clear; document.getElementById("u_status").value = "Closed"; }
+          showAlert("Tiket " + ticketId + " ditemukan!", false);
+        } else {
+          showAlert("Tiket " + ticketId + " tidak ditemukan di daftar Open.", true);
+        }
+      }
+    }
+
+    function fillTicketDetail() {
+      const t = openTicketsData[document.getElementById("u_select").value];
+      if (!t) return;
+      document.getElementById("u_impact").value = t.serviceImpact || "";
+      document.getElementById("u_status").value = t.status || "Open";
+      document.getElementById("u_l2open").value = t.l2Open || "";
+      document.getElementById("u_problem").value = t.problem || "";
+      document.getElementById("u_action").value = t.action || "";
+      document.getElementById("u_remark").value = t.remark || "";
+    }
+
+    async function handleNewTicket(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector(".btn-submit");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        const res = await callApi("submitNewTicket", {
+          ticketNumber: t_number.value, serviceImpact: t_impact.value, severity: t_severity.value,
+          ticketType: t_type.value, serviceType: t_service.value, startTime: t_start.value,
+          ne: t_ne.value, region: t_region.value, shift: t_shift.value,
+          l1Open: t_l1open.value, assignee: t_assignee.value, problem: t_problem.value, remark: t_remark.value
+        });
+        showAlert(res.message, false);
+        e.target.reset(); quickPaste.value = "";
+        loadInitialData();
+      } catch (err) { showAlert(err.message, true); }
+      btn.disabled = false; btn.textContent = "Simpan Tiket Baru";
+    }
+
+    async function handleUpdateTicket(e) {
+      e.preventDefault();
+      const t = openTicketsData[u_select.value];
+      if (!t) return showAlert("Pilih tiket dulu!", true);
+      const btn = e.target.querySelector(".btn-submit");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        const res = await callApi("updateTicket", {
+          rowNum: t.rowNum, ticketNumber: t.ticketNumber, serviceImpact: u_impact.value,
+          status: u_status.value, endTime: u_endtime.value, l2Open: u_l2open.value,
+          problem: u_problem.value, action: u_action.value, remark: u_remark.value
+        });
+        showAlert(res.message, false);
+        e.target.reset(); quickPaste.value = "";
+        loadInitialData();
+      } catch (err) { showAlert(err.message, true); }
+      btn.disabled = false; btn.textContent = "Update Tiket";
+    }
+
+    async function handleCpaas(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector(".btn-submit");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        const res = await callApi("submitCpaas", {
+          reportType: c_type.value, date: c_date.value, shift: c_shift.value,
+          periode: c_periode.value, totalAttempts: c_total.value, avgSuccessRate: c_avg.value,
+          hourlyAttempts: c_hourly.value, hourlySuccessRate: c_hourly_rate.value,
+          pic: c_pic.value, note: c_note.value
+        });
+        showAlert(res.message, false);
+        e.target.reset(); c_date.valueAsDate = new Date();
+      } catch (err) { showAlert(err.message, true); }
+      btn.disabled = false; btn.textContent = "Kirim Laporan CPAAS";
+    }
+
+    async function handleCloudX() {
+      const raw = document.getElementById("cloudxPaste").value.trim();
+      if (!raw) return showAlert("Tempel data CloudX dulu!", true);
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== "");
+      const delim = lines[0].includes("\t") ? "\t" : (lines[0].includes(";") ? ";" : ",");
+      const rows = lines.map(l => l.split(delim).map(c => c.trim()));
+
+      const btn = document.getElementById("btnCloudX");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        const res = await callApi("submitCloudX", { rows });
+        showAlert(res.message, false);
+        document.getElementById("cloudxPaste").value = "";
+      } catch (err) { showAlert(err.message, true); }
+      btn.disabled = false; btn.textContent = "Simpan Data CloudX";
+    }
+
+    function showAlert(msg, isErr) {
+      const b = document.getElementById("alertBox");
+      b.textContent = msg;
+      b.className = "alert " + (isErr ? "error" : "success");
+    }
+    function hideAlert() { document.getElementById("alertBox").className = "alert"; }
+  </script>
 </body>
 </html>
