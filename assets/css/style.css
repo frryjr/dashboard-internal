@@ -952,3 +952,164 @@ select.stat-Closed   { border-left: 4px solid #059669 !important; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .col-span-2 { grid-column: span 1; }
 }
+
+/* === Ticket Form Layout & Controls === */
+.noc-wrap {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.noc-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.noc-tab {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.noc-tab.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.noc-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.noc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.noc-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.noc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.noc-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.noc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.noc-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.noc-field input,
+.noc-field select,
+.noc-field textarea,
+.noc-paste-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+.noc-field input:focus,
+.noc-field select:focus,
+.noc-field textarea:focus,
+.noc-paste-card textarea:focus {
+  outline: none;
+  border-color: #0f172a;
+  background: #ffffff;
+}
+
+.noc-input-group {
+  display: flex;
+  gap: 6px;
+}
+
+.noc-input-group input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-now,
+.btn-ghost {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-now:hover,
+.btn-ghost:hover {
+  background: #f1f5f9;
+}
+
+.noc-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  border: none;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1e293b;
+}
+
+@media (max-width: 768px) {
+  .noc-grid-2,
+  .noc-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
