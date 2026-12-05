@@ -254,9 +254,13 @@
             <p class="noc-helper">
               Data live dari Spreadsheet. Tiket yang berhasil disimpan akan langsung muncul di sini. Klik tiket untuk update.
             </p>
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <input type="text" placeholder="Cari Ticket ID / NE / Impact..." oninput="filterOpenTickets(this.value)" style="flex:1;">
-            <button type="button" onclick="loadTicketInitialData()">Refresh</button>
+            <div style="margin-bottom: 10px;">
+            <input
+            type="text"
+            placeholder="Cari Ticket ID / NE / Impact..."
+            oninput="filterOpenTickets(this.value)"
+            style="width: 100%; box-sizing: border-box;"
+            >
             </div>
             <div id="openTicketsList" class="noc-live-list">
               <div class="noc-empty">Memuat data dari Spreadsheet...</div>
