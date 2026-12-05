@@ -5,62 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan CPaaS — NOC Dashboard</title>
   <link rel="stylesheet" href="../../assets/css/style.css" />
-  <style>
-    .cpaas-grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
-    .cpaas-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-    .cpaas-title { font-size: 14px; font-weight: 700; color: #111827; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .cpaas-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .cpaas-field { display: flex; flex-direction: column; gap: 5px; }
-    .cpaas-field label { font-size: 11.5px; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: 0.03em; }
-    .cpaas-field input, .cpaas-field select, .cpaas-field textarea {
-      padding: 8px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13.5px; color: #111827; background: #fff; font-family: inherit;
-    }
-    .cpaas-field input:focus, .cpaas-field textarea:focus { outline: none; border-color: #111827; }
-
-    /* Quick Paste Zone */
-    .qp-zone { border: 1.5px dashed #9ca3af; background: #f9fafb; }
-    .qp-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: space-between; align-items: center; }
-    .btn-dark { padding: 8px 14px; background: #111827; color: #fff; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .btn-ghost { padding: 7px 12px; background: #fff; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-ghost:hover { background: #f3f4f6; }
-
-    /* Target Tabs */
-    .target-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .target-btn { padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 7px; background: #fff; font-size: 12.5px; font-weight: 600; color: #374151; cursor: pointer; }
-    .target-btn.active { background: #111827; color: #fff; border-color: #111827; }
-
-    .inline-input { display: flex; gap: 8px; }
-    .inline-input input { flex: 1; }
-    .preview-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 7px; padding: 10px 12px; font-size: 12px; color: #374151; display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
-
-    .badge-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge-ok { background: #dcfce7; color: #166534; }
-    .badge-warn { background: #fee2e2; color: #991b1b; }
-    .badge-info { background: #e0e7ff; color: #3730a3; }
-    .note-alert { border-color: #dc2626 !important; background: #fef2f2 !important; }
-
-    .btn-submit { width: 100%; padding: 11px; background: #111827; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .hidden { display: none !important; }
-
-    /* Live Feed Panel */
-    .live-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .live-tab { flex: 1; padding: 7px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .live-tab.active { background: #111827; color: #fff; border-color: #111827; }
-    .live-list { display: flex; flex-direction: column; gap: 10px; max-height: 680px; overflow-y: auto; }
-    .live-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 11px 12px; background: #fff; font-size: 12px; }
-    .live-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; color: #111827; }
-    .live-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: #f9fafb; padding: 7px 9px; border-radius: 6px; margin: 6px 0; }
-    .live-note { color: #4b5563; font-size: 11.5px; }
-    .live-empty { text-align: center; color: #6b7280; padding: 24px 10px; font-size: 12.5px; }
-
-    @media (max-width: 980px) {
-      .cpaas-grid-main { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      .cpaas-grid-2, .target-tabs { grid-template-columns: 1fr; }
-    }
-  </style>
 </head>
 <body>
   <div class="layout">
@@ -93,7 +37,7 @@
                   <span id="shiftBadge" class="badge-pill badge-ok">Shift -</span>
                 </div>
 
-                <div class="cpaas-field" style="margin-bottom: 12px;">
+                <div class="cpaas-field cpaas-mb-12">
                   <label>Target Sheet</label>
                   <div class="target-tabs" id="targetTabs">
                     <button type="button" class="target-btn active" data-target="BOTH">Keduanya (24H &amp; 7D)</button>
@@ -180,9 +124,9 @@
               <div class="cpaas-card">
                 <div class="cpaas-title">
                   <span>4. Catatan / Note</span>
-                  <span id="noteHint" style="font-size: 11.5px; font-weight: 500; color: #6b7280;">Otomatis normal jika semua rate minimal 98%</span>
+                  <span id="noteHint" class="cpaas-note-hint">Otomatis normal jika semua rate minimal 98%</span>
                 </div>
-                <div class="cpaas-field" style="margin-bottom: 14px;">
+                <div class="cpaas-field cpaas-mb-14">
                   <textarea id="noteInput" rows="2" placeholder="Kosongkan jika normal -> otomatis: Normal, No Issue Performance (Success Rate >= 98%)"></textarea>
                 </div>
                 <button type="submit" id="btnSubmit" class="btn-submit">Simpan Laporan CPaaS</button>
@@ -191,7 +135,7 @@
           </div>
 
           <!-- KOLOM KANAN: LIVE LOG SPREADSHEET -->
-          <div class="cpaas-card" style="position: sticky; top: 16px;">
+          <div class="cpaas-card cpaas-live-panel">
             <div class="cpaas-title">
               <span>Live Data di Spreadsheet</span>
               <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
