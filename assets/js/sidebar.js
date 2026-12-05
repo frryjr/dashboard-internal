@@ -2,7 +2,7 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
   const isSubPage = window.location.pathname.includes("/pages/");
   const base = isSubPage ? "../../" : "./";
 
-  // Otomatis buka grup kalau user sedang di salah satu sub-menu 1, 2, atau 3
+  // Otomatis buka grup Report Surveillance kalau sedang di salah satu sub-menu
   const isReportOpen = ["ticket", "cpaas", "cloudx"].includes(activeId);
 
   const sidebarHTML = `
@@ -37,9 +37,8 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
         <button class="btn-outline" onclick="document.getElementById('sidebar').classList.toggle('collapsed')">☰</button>
         <strong>${pageTitle}</strong>
       </div>
-      <div class="pin-box">
-        <input type="password" id="pinInput" placeholder="PIN Akses" value="${getSavedPin()}" />
-        <button class="btn-outline" id="btnConnectPin">Connect</button>
+      <div class="topbar-right">
+        <button class="btn-outline" id="btnLockDashboard" onclick="logoutPin()">Kunci</button>
       </div>
     </header>
   `;
@@ -47,11 +46,10 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
   document.body.insertAdjacentHTML("afterbegin", sidebarHTML);
   document.querySelector(".main").insertAdjacentHTML("afterbegin", topbarHTML);
 
-  document.getElementById("btnConnectPin").addEventListener("click", () => {
-    savePin(document.getElementById("pinInput").value);
-    if (typeof onPinConnected === "function") onPinConnected();
-    else showAlert("PIN disimpan!", false);
-  });
+  // Jalankan callback data awal (misal load PIC / data ticket) jika PIN sudah tersimpan
+  if (typeof onPinConnected === "function" && typeof getSavedPin === "function" && getSavedPin()) {
+    onPinConnected();
+  }
 }
 
 function toggleGroup(btn) {
