@@ -1,9 +1,10 @@
 /**
  * modules/log-input/cpaas.js
- * Quick Paste CPaaS (24H / 7D / BOTH) + Live Verification Spreadsheet
+ * Quick Paste CPaaS (24H / 7D / BOTH) + Status Submit Simpel & Anti-Duplikat
  */
 
 let parsedState = null;
+let recentCache = { cpaas24h: [], cpaas7d: [] };
 
 document.addEventListener('DOMContentLoaded', () => {
   initCpaasPage();
@@ -37,7 +38,8 @@ function initCpaasPage() {
 /* ==================== QUICK PASTE PARSER ==================== */
 
 function parseQuickPaste_() {
-  const raw = document.getElementById('quickPasteInput').value.trim();
+  const qpInput = document.getElementById('quickPasteInput');
+  const raw = qpInput.value.trim();
   const btnSubmit = document.getElementById('btnSubmit');
 
   if (!raw) {
@@ -114,8 +116,10 @@ function parseQuickPaste_() {
 
   if (!targetSheet) {
     parsedState = null;
+    qpInput.classList.remove('has-valid-data');
     btnSubmit.disabled = true;
     document.getElementById('parsedPreview').classList.add('hidden');
+    hideDupAlert_();
     setQpBadge_('Format belum lengkap / belum terbaca', 'badge-warn');
     return;
   }
@@ -132,6 +136,8 @@ function parseQuickPaste_() {
     note: noteInput.value.trim() || remarkFromText
   };
 
+  qpInput.classList.add('has-valid-data');
+
   const labelMap = {
     BOTH: 'Siap Kirim: 24H & 7D',
     '24H': 'Siap Kirim: 24 Hours',
@@ -140,6 +146,7 @@ function parseQuickPaste_() {
   setQpBadge_(labelMap[targetSheet], 'badge-ok');
   btnSubmit.disabled = false;
   renderPreview_();
+  checkDuplicate_();
 }
 
 function renderPreview_() {
@@ -191,17 +198,60 @@ function renderPreview_() {
 
 function resetQuickPaste_() {
   parsedState = null;
-  document.getElementById('quickPasteInput').value = '';
+  const qpInput = document.getElementById('quickPasteInput');
+  qpInput.value = '';
+  qpInput.classList.remove('has-valid-data');
   document.getElementById('noteOverride').value = '';
   document.getElementById('parsedPreview').classList.add('hidden');
   document.getElementById('btnSubmit').disabled = true;
+  hideDupAlert_();
   setQpBadge_('Menunggu Paste', 'badge-info');
 }
 
 function setQpBadge_(text, cls) {
   const el = document.getElementById('qpStatus');
+  if (!el) return;
   el.textContent = text;
   el.className = 'badge-pill ' + cls;
+}
+
+/* ==================== CEK DUPLIKAT OTOMATIS ==================== */
+
+function checkDuplicate_() {
+  const alertEl = document.getElementById('dupAlert');
+  if (!alertEl || !parsedState) return;
+
+  const dateOnly = parsedState.waktuCek.split(' ')[0]; // dd/mm/yyyy
+  const shiftNum = String(parsedState.shift);
+  const warnings = [];
+
+  const findMatch = (rows) => (rows || []).find((r) => {
+    const rowDate = String(r.date || r.tanggal || '');
+    const rowShift = String(r.shift || '').replace(/\D/g, '');
+    return rowDate.includes(dateOnly) && rowShift === shiftNum;
+  });
+
+  if (parsedState.data24h) {
+    const m24 = findMatch(recentCache.cpaas24h);
+    if (m24) warnings.push(`24 Hours (${dateOnly} Shift ${shiftNum}) sudah disubmit oleh ${m24.pic || '-'}`);
+  }
+
+  if (parsedState.data7d) {
+    const m7 = findMatch(recentCache.cpaas7d);
+    if (m7) warnings.push(`7 Days (${dateOnly} Shift ${shiftNum}) sudah disubmit oleh ${m7.pic || '-'}`);
+  }
+
+  if (warnings.length > 0) {
+    alertEl.textContent = 'Perhatian: ' + warnings.join(' • ');
+    alertEl.classList.remove('hidden');
+  } else {
+    alertEl.classList.add('hidden');
+  }
+}
+
+function hideDupAlert_() {
+  const alertEl = document.getElementById('dupAlert');
+  if (alertEl) alertEl.classList.add('hidden');
 }
 
 /* ==================== SUBMIT KE SPREADSHEET ==================== */
@@ -258,7 +308,7 @@ async function submitCpaasReport_() {
   }
 }
 
-/* ==================== LIVE SPREADSHEET (24H & 7D) ==================== */
+/* ==================== LIVE STATUS & RIWAYAT SIMPEL ==================== */
 
 async function loadRecentCpaas_() {
   const btn = document.getElementById('btnRefreshLive');
@@ -272,53 +322,111 @@ async function loadRecentCpaas_() {
     const caller = getApiCaller_();
     if (!caller) throw new Error('api.js tidak ditemukan');
 
-    const res = await caller('getRecentCpaas', { limit: 3 });
+    const res = await caller('getRecentCpaas', { limit: 5 });
     if (res && res.status === 'success' && res.data) {
-      renderLiveList_('liveFeed24', 'liveBadge24', res.data.cpaas24h || []);
-      renderLiveList_('liveFeed7', 'liveBadge7', res.data.cpaas7d || []);
+      recentCache.cpaas24h = res.data.cpaas24h || [];
+      recentCache.cpaas7d = res.data.cpaas7d || [];
+
+      updateStatusCard_('24h', recentCache.cpaas24h);
+      updateStatusCard_('7d', recentCache.cpaas7d);
+
+      // Re-cek duplikat kalau user udah sempat paste sebelum live selesai load
+      if (parsedState) checkDuplicate_();
     } else {
-      b24.textContent = 'Error';
-      b7.textContent = 'Error';
+      if (b24) b24.textContent = 'Error';
+      if (b7) b7.textContent = 'Error';
     }
   } catch (err) {
-    document.getElementById('liveFeed24').innerHTML = `<div class="live-empty">Gagal konek GAS (${err.message})</div>`;
-    document.getElementById('liveFeed7').innerHTML = `<div class="live-empty">Gagal konek GAS (${err.message})</div>`;
+    const errHtml = `<div class="noc-helper">Gagal konek GAS (${err.message})</div>`;
+    const f24 = document.getElementById('liveFeed24');
+    const f7 = document.getElementById('liveFeed7');
+    if (f24) f24.innerHTML = errHtml;
+    if (f7) f7.innerHTML = errHtml;
   } finally {
     btn.disabled = false;
     btn.textContent = 'Refresh';
   }
 }
 
-function renderLiveList_(containerId, badgeId, rows) {
-  const container = document.getElementById(containerId);
-  const badge = document.getElementById(badgeId);
+function getCurrentShiftInfo_() {
+  const now = new Date();
+  const totalMin = now.getHours() * 60 + now.getMinutes();
+  const isShift1 = totalMin >= 390 && totalMin < 1110; // 06:30 - 18:30 WIB
 
-  if (!rows.length) {
-    badge.textContent = 'Kosong';
-    badge.className = 'badge-pill badge-info';
-    container.innerHTML = '<div class="live-empty">Belum ada data di sheet ini.</div>';
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+
+  return {
+    todayStr: `${dd}/${mm}/${yyyy}`,
+    shiftNum: isShift1 ? '1' : '2',
+    shiftLabel: isShift1 ? 'Shift 1' : 'Shift 2',
+    timeStr: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  };
+}
+
+function updateStatusCard_(type, rows) {
+  const cardEl = document.getElementById(type === '24h' ? 'status24' : 'status7');
+  const badgeEl = document.getElementById(type === '24h' ? 'liveBadge24' : 'liveBadge7');
+  const entryEl = document.getElementById(type === '24h' ? 'lastEntry24' : 'lastEntry7');
+  const updatedEl = document.getElementById('liveUpdatedAt');
+  const feedId = type === '24h' ? 'liveFeed24' : 'liveFeed7';
+
+  const { todayStr, shiftNum, shiftLabel, timeStr } = getCurrentShiftInfo_();
+  if (updatedEl) updatedEl.textContent = `Cek terakhir: ${timeStr} WIB (${shiftLabel})`;
+
+  if (cardEl) cardEl.classList.remove('is-done', 'is-pending');
+
+  if (!rows || rows.length === 0) {
+    if (cardEl) cardEl.classList.add('is-pending');
+    if (badgeEl) badgeEl.textContent = 'Belum Submit';
+    if (entryEl) entryEl.textContent = 'Belum ada data di sheet.';
+    renderSimpleHistory_(feedId, []);
     return;
   }
 
-  badge.textContent = `Last Row #${rows[0].row}`;
-  badge.className = 'badge-pill badge-ok';
+  const latest = rows[0];
+  const latestDate = String(latest.date || latest.tanggal || '-');
+  const latestShiftNum = String(latest.shift || '').replace(/\D/g, '');
+  const latestPic = latest.pic || '-';
 
-  container.innerHTML = rows.map((r, i) => `
-    <div class="live-item ${i === 0 ? 'live-item-latest' : ''}">
-      <div class="live-item-head">
-        <span>Row #${r.row} &middot; ${r.date} (S${r.shift})</span>
-        <span class="badge-pill badge-ok">${r.pic || '-'}</span>
+  const isSubmittedThisShift = latestDate.includes(todayStr) && latestShiftNum === shiftNum;
+
+  if (isSubmittedThisShift) {
+    if (cardEl) cardEl.classList.add('is-done');
+    if (badgeEl) badgeEl.textContent = 'Sudah Submit';
+  } else {
+    if (cardEl) cardEl.classList.add('is-pending');
+    if (badgeEl) badgeEl.textContent = 'Belum Submit';
+  }
+
+  // Ringkasan 1 baris: Tanggal + PIC aja
+  if (entryEl) entryEl.textContent = `${latestDate} • oleh ${latestPic}`;
+
+  // Render riwayat lipatnya (Tanggal + PIC)
+  renderSimpleHistory_(feedId, rows);
+}
+
+function renderSimpleHistory_(containerId, rows) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+
+  if (!rows || rows.length === 0) {
+    el.innerHTML = `<div class="noc-helper">Belum ada riwayat</div>`;
+    return;
+  }
+
+  el.className = 'noc-simple-list';
+  el.innerHTML = rows.slice(0, 5).map((r) => {
+    const tgl = r.date || r.tanggal || '-';
+    const pic = r.pic || '-';
+    return `
+      <div class="noc-simple-row">
+        <span class="noc-simple-date">${tgl}</span>
+        <span class="noc-simple-pic">${pic}</span>
       </div>
-      <div class="live-periode">${r.periode}</div>
-      <div class="live-metrics">
-        <div><strong>Total:</strong> ${r.totalAttempts}</div>
-        <div><strong>Avg:</strong> ${r.avgRate}</div>
-        <div><strong>/Hr:</strong> ${r.hourAttempts}</div>
-        <div><strong>Rate/Hr:</strong> ${r.hourRate}</div>
-      </div>
-      <div class="live-note">${r.note}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 /* ==================== HELPERS ==================== */
