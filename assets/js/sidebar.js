@@ -155,8 +155,8 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
 
     <aside class="sidebar" id="sidebar">
       <div class="sb-header">
-        <div class="brand">NOC DASHBOARD</div>
-        <button class="sb-pin-btn" id="sbPinBtn" title="Kunci / Auto-hide Sidebar (Ctrl+B / Cmd+B)">📌</button>
+        <div class="brand">INTERNAL B2B</div>
+        <button class="sb-pin-btn" id="sbPinBtn" title="Kunci / Auto-hide Sidebar (Ctrl+B / Cmd+B)">🔵</button>
       </div>
 
       <div>
