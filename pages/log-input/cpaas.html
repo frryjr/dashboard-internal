@@ -4,83 +4,79 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan CPaaS — NOC Dashboard</title>
-  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="../../assets/css/style.css?v=2" />
 </head>
 <body>
-  <div class="layout">
-    <main class="main">
-      <div class="content">
-        <div class="cpaas-grid-main">
+  <main class="main">
+    <div class="noc-wrap">
+      <div class="noc-layout">
 
-          <!-- KOLOM KIRI: QUICK PASTE + PREVIEW + KIRIM -->
-          <div class="cpaas-card qp-zone">
-            <div class="cpaas-title">
-              <span>Quick Paste Laporan CPaaS</span>
-              <span id="qpStatus" class="badge-pill badge-info">Menunggu Paste</span>
+        <!-- KOLOM KIRI (65%): QUICK PASTE + PREVIEW + KIRIM -->
+        <div class="noc-main">
+          <div class="noc-card noc-paste-card">
+            <div class="noc-card-head">
+              <h3>Quick Paste Laporan CPaaS</h3>
+              <span id="qpStatus" class="noc-badge badge-req">Menunggu Paste</span>
             </div>
+            <p class="noc-helper">Paste teks Telkomsel CPaaS Monitoring (24 Hours, 7 Days, atau keduanya). Shift, Periode, dan Remark terdeteksi otomatis.</p>
 
-            <div class="cpaas-field cpaas-mb-12">
-              <label for="quickPasteInput">Teks Monitoring (24 Hours / 7 Days / Keduanya)</label>
+            <div class="noc-field">
               <textarea id="quickPasteInput" rows="9" placeholder="Paste teks Telkomsel CPaaS Monitoring di sini..."></textarea>
             </div>
 
-            <div class="cpaas-grid-2 cpaas-mb-12">
-              <div class="cpaas-field">
+            <div class="noc-grid-2">
+              <div class="noc-field">
                 <label for="picSelect">PIC</label>
                 <input type="text" id="picSelect" list="picList" placeholder="Auto-fill / ketik PIC" required />
                 <datalist id="picList"></datalist>
               </div>
-              <div class="cpaas-field">
+              <div class="noc-field">
                 <label for="noteOverride">Catatan / Remark (Opsional)</label>
                 <input type="text" id="noteOverride" placeholder="Otomatis dari REMARK / Normal >= 98%" />
               </div>
             </div>
 
             <!-- Ringkasan Hasil Parse Otomatis -->
-            <div id="parsedPreview" class="preview-box cpaas-mb-14 hidden"></div>
+            <div id="parsedPreview" class="noc-zone noc-zone-core hidden"></div>
 
-            <div class="qp-actions">
+            <div class="noc-actions" style="justify-content: space-between; gap: 10px;">
               <button type="button" id="btnClearQp" class="btn-ghost">Bersihkan</button>
-              <button type="button" id="btnSubmit" class="btn-submit cpaas-btn-send" disabled>Kirim ke Spreadsheet</button>
+              <button type="button" id="btnSubmit" class="btn-primary btn-submit-lg" disabled>Kirim ke Spreadsheet</button>
             </div>
           </div>
-
-          <!-- KOLOM KANAN: LIVE STATUS SPREADSHEET (24H & 7D SEKALIGUS) -->
-          <div class="cpaas-live-col">
-            <!-- Panel Live 24 Hours -->
-            <div class="cpaas-card">
-              <div class="cpaas-title">
-                <span>Live: CPAAS 24 Hours</span>
-                <div class="cpaas-live-head-right">
-                  <span id="liveBadge24" class="badge-pill badge-info">Memuat...</span>
-                  <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
-                </div>
-              </div>
-              <div id="liveFeed24" class="live-list cpaas-live-compact">
-                <div class="live-empty">Memuat data 24 Hours...</div>
-              </div>
-            </div>
-
-            <!-- Panel Live 7 Days -->
-            <div class="cpaas-card">
-              <div class="cpaas-title">
-                <span>Live: CPAAS 7 Days</span>
-                <span id="liveBadge7" class="badge-pill badge-info">Memuat...</span>
-              </div>
-              <div id="liveFeed7" class="live-list cpaas-live-compact">
-                <div class="live-empty">Memuat data 7 Days...</div>
-              </div>
-            </div>
-          </div>
-
         </div>
+
+        <!-- KOLOM KANAN (35%): LIVE DATA SPREADSHEET 24H & 7D -->
+        <div class="noc-side">
+          <!-- Live 24 Hours -->
+          <div class="noc-card">
+            <div class="noc-card-head">
+              <h3>Live: 24 Hours <span id="liveBadge24" class="noc-count">...</span></h3>
+              <button type="button" id="btnRefreshLive" class="btn-ghost">Refresh</button>
+            </div>
+            <div id="liveFeed24" class="noc-live-list">
+              <div class="noc-empty">Memuat data 24 Hours...</div>
+            </div>
+          </div>
+
+          <!-- Live 7 Days -->
+          <div class="noc-card">
+            <div class="noc-card-head">
+              <h3>Live: 7 Days <span id="liveBadge7" class="noc-count">...</span></h3>
+            </div>
+            <div id="liveFeed7" class="noc-live-list">
+              <div class="noc-empty">Memuat data 7 Days...</div>
+            </div>
+          </div>
+        </div>
+
       </div>
-    </main>
-  </div>
+    </div>
+  </main>
 
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/api.js"></script>
   <script src="../../assets/js/sidebar.js"></script>
-  <script src="../../modules/log-input/cpaas.js"></script>
+  <script src="../../modules/log-input/cpaas.js?v=2"></script>
 </body>
 </html>
