@@ -31,6 +31,8 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
     </aside>
   `;
 
+const activeUser = (typeof getSavedUser === "function" && getSavedUser()) ? getSavedUser() : "";
+
   const topbarHTML = `
     <header class="topbar">
       <div class="topbar-left">
@@ -38,7 +40,8 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
         <strong>${pageTitle}</strong>
       </div>
       <div class="topbar-right">
-        <button class="btn-outline" id="btnLockDashboard" onclick="logoutPin()">Kunci</button>
+        ${activeUser ? `<span class="topbar-user">${activeUser}</span>` : ""}
+        <button class="btn-outline" id="btnLockDashboard" onclick="logoutPin()">Ganti Operator / Kunci</button>
       </div>
     </header>
   `;
