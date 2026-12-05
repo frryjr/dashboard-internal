@@ -2,6 +2,10 @@
 const PIN_LENGTH = 4; // Sesuai SECRET_PIN '1234' di Config.gs
 const PIN_STORAGE_KEY = 'noc_dashboard_pin';
 
+function getSavedPin() {
+  return localStorage.getItem(PIN_STORAGE_KEY) || '';
+}
+
 // Pakai APP_CONFIG.API_URL sesuai isi config.js
 async function callGAS(action, payload = {}) {
   const savedPin = localStorage.getItem(PIN_STORAGE_KEY) || payload.pin || '';
