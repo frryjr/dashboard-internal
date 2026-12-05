@@ -466,9 +466,9 @@ a.menu-card:hover,
   background: linear-gradient(
     -45deg,
     #fff7ed,  /* Krem fajar */
-    #ffedd5,  /* Peach lembut */
+    #000080,  /* Peach lembut */
     #fde68a,  /* Kuning hangat matahari */
-    #fbcfe8,  /* Pink langit pagi */
+    #000080,  /* Pink langit pagi */
     #fafafa   /* Putih bersih */
   );
   background-size: 300% 300%;
