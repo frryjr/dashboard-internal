@@ -4,13 +4,13 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Render sidebar & topbar global
+  // Panggil renderLayout sesuai signature standar sidebar.js
   if (typeof renderLayout === 'function') {
-    renderLayout({
-      title: 'Laporan CPaaS',
-      subtitle: 'Input monitoring 24 Hours & 7 Days',
-      activeMenu: 'cpaas'
-    });
+    try {
+      renderLayout('cpaas', 'Laporan CPaaS');
+    } catch (err) {
+      console.warn('renderLayout warning:', err);
+    }
   }
 
   initCpaasPage();
@@ -22,14 +22,10 @@ function initCpaasPage() {
   const targetInput = document.getElementById('targetSheet');
   const waktuInput = document.getElementById('waktuCek');
   const btnNow = document.getElementById('btnNow');
-  const picInput = document.getElementById('picSelect');
-  const noteInput = document.getElementById('noteInput');
 
-  // 1. Set waktu awal ke WIB sekarang & load PIC tersimpan
   setWaktuSekarang_();
   loadSavedAndRemotePic_();
 
-  // 2. Event ganti Target Sheet
   targetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       targetBtns.forEach((b) => b.classList.remove('active'));
@@ -40,16 +36,13 @@ function initCpaasPage() {
     });
   });
 
-  // 3. Event tombol Sekarang & perubahan waktu
   btnNow.addEventListener('click', setWaktuSekarang_);
   waktuInput.addEventListener('input', updateShiftAndPeriodePreview_);
 
-  // 4. Live validasi ambang 98% saat angka persen diubah
   ['avgRate24', 'hourRate24', 'avgRate7', 'hourRate7'].forEach((id) => {
     document.getElementById(id).addEventListener('input', evaluateRates_);
   });
 
-  // 5. Submit Form
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     await submitCpaasReport_();
@@ -147,17 +140,16 @@ async function loadSavedAndRemotePic_() {
   const picInput = document.getElementById('picSelect');
   const datalist = document.getElementById('picList');
 
-  // Ambil PIC aktif dari PIN gate jika tersimpan di localStorage
   const savedPic = localStorage.getItem('noc_active_pic') || localStorage.getItem('active_pic') || '';
   if (savedPic) picInput.value = savedPic;
 
-  // Muat daftar PIC dari GAS (gunakan endpoint getInitialData yang sudah ada)
   try {
-    if (typeof apiPost === 'function') {
-      const res = await apiPost('getInitialData', {});
-      const list = res?.pics || res?.data?.pics || [];
-      datalist.innerHTML = list.map((name) => `<option value="${name}"></option>`).join('');
-    }
+    const caller = typeof apiPost === 'function' ? apiPost : (typeof callApi === 'function' ? callApi : null);
+    if (!caller) return;
+
+    const res = await caller('getInitialData', {});
+    const list = res?.pics || res?.data?.pics || [];
+    datalist.innerHTML = list.map((name) => `<option value="${name}"></option>`).join('');
   } catch (err) {
     console.warn('Gagal load daftar PIC:', err);
   }
@@ -196,8 +188,10 @@ async function submitCpaasReport_() {
   btn.textContent = 'Menyimpan ke Spreadsheet...';
 
   try {
-    // Sesuaikan dengan nama fungsi wrapper di assets/js/api.js (apiPost / sendRequest)
-    const res = await apiPost('submitCpaas', payload);
+    const caller = typeof apiPost === 'function' ? apiPost : (typeof callApi === 'function' ? callApi : null);
+    if (!caller) throw new Error('Fungsi API (apiPost / callApi) tidak ditemukan di api.js');
+
+    const res = await caller('submitCpaas', payload);
     if (res && res.status === 'success') {
       alert(res.message || 'Laporan CPaaS berhasil disimpan.');
       document.getElementById('noteInput').value = '';
