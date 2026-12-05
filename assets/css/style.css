@@ -1,4 +1,6 @@
-/* === RESET & GLOBAL === */
+/* =========================================================
+   1. RESET & GLOBAL
+   ========================================================= */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -6,12 +8,13 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #fafafa;
   color: #0a0a0a;
   display: flex;
   min-height: 100vh;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -19,7 +22,9 @@ a {
   color: inherit;
 }
 
-/* === SIDEBAR === */
+/* =========================================================
+   2. SIDEBAR & NAVIGASI
+   ========================================================= */
 .sidebar {
   width: 260px;
   background: #ffffff;
@@ -29,7 +34,7 @@ a {
   flex-direction: column;
   gap: 20px;
   flex-shrink: 0;
-  transition: margin-left 0.25s ease;
+  transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sidebar.collapsed {
@@ -37,11 +42,11 @@ a {
 }
 
 .brand {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: #0a0a0a;
-  padding: 4px 10px 14px;
+  padding: 4px 10px 16px;
   border-bottom: 1px solid #f0f0f0;
 }
 
@@ -65,14 +70,14 @@ a {
   display: block;
   padding: 9px 12px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: #404040;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .nav-link:hover {
-  background: #f5f5f5;
+  background: #f4f4f5;
   color: #0a0a0a;
 }
 
@@ -81,27 +86,30 @@ a {
   color: #ffffff;
 }
 
-/* === MENU GROUP (REPORT SURVEILLANCE) === */
+/* Grup Menu (Report Surveillance) */
 .group-toggle {
   width: 100%;
   background: transparent;
   border: none;
   padding: 9px 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #0a0a0a;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .group-toggle:hover {
-  background: #f5f5f5;
+  background: #f4f4f5;
 }
 
 .group-toggle .arrow {
+  font-size: 12px;
+  color: #737373;
   transition: transform 0.2s ease;
 }
 
@@ -119,7 +127,9 @@ a {
   display: flex;
 }
 
-/* === MAIN AREA & TOPBAR === */
+/* =========================================================
+   3. MAIN AREA & TOPBAR
+   ========================================================= */
 .main {
   flex: 1;
   display: flex;
@@ -129,7 +139,8 @@ a {
 
 .topbar {
   height: 60px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid #e5e5e5;
   padding: 0 24px;
   display: flex;
@@ -137,7 +148,7 @@ a {
   justify-content: space-between;
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
 }
 
 .topbar-left {
@@ -145,6 +156,7 @@ a {
   align-items: center;
   gap: 12px;
   font-size: 15px;
+  font-weight: 600;
 }
 
 .btn-outline {
@@ -156,36 +168,296 @@ a {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .btn-outline:hover {
-  background: #f5f5f5;
+  background: #f4f4f5;
   border-color: #0a0a0a;
 }
 
-/* === KONTEN & CARD === */
-.content, .container {
-  padding: 28px 24px;
-  max-width: 1040px;
+.btn-outline:active {
+  transform: scale(0.97);
+}
+
+/* =========================================================
+   4. KONTEN UTAMA & BERANDA (CARDS)
+   ========================================================= */
+.content,
+.container,
+.page-content {
+  padding: 28px 24px 48px;
+  max-width: 980px;
   width: 100%;
 }
 
-.card, .menu-card {
+.content h1,
+.content h2,
+.container h1,
+.container h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.content > p,
+.container > p {
+  font-size: 14px;
+  color: #525252;
+  margin-bottom: 24px;
+}
+
+.grid,
+.card-grid,
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+
+.card,
+.menu-card {
+  display: block;
   background: #ffffff;
   border: 1px solid #e5e5e5;
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 16px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+a.card:hover,
+a.menu-card:hover,
+.menu-card:hover {
+  border-color: #0a0a0a;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.card h3,
+.menu-card h3 {
+  font-size: 15.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #0a0a0a;
+}
+
+.card p,
+.menu-card p {
+  font-size: 13.5px;
+  color: #525252;
+  margin: 0;
+}
+
+/* =========================================================
+   5. SUB-MENU: TABS, QUICK PASTE, & FORM INPUT
+   ========================================================= */
+/* Tabs (+ Buat Tiket Baru / Update Close Tiket) */
+.tabs,
+.tab-group,
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.tab-btn,
+.tabs button,
+.mode-tabs button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  color: #525252;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover,
+.tabs button:hover,
+.mode-tabs button:hover {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.tab-btn.active,
+.tabs button.active,
+.mode-tabs button.active {
+  background: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #ffffff;
+}
+
+/* Quick Paste Box */
+.quick-paste,
+.paste-box {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 22px;
+}
+
+.quick-paste-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Form Layout */
+.form-grid,
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group,
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.form-group.full,
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Styling Label, Input, Select, Textarea di dalam .main */
+.main label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #171717;
+  margin-bottom: 4px;
+}
+
+.main input[type="text"],
+.main input[type="number"],
+.main input[type="datetime-local"],
+.main input[type="date"],
+.main input[type="time"],
+.main input[type="password"],
+.main select,
+.main textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #0a0a0a;
+  outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.menu-card:hover {
-  border-color: #0a0a0a;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+.main textarea {
+  min-height: 92px;
+  resize: vertical;
 }
 
-/* === PIN GATE OVERLAY === */
+.main input:focus,
+.main select:focus,
+.main textarea:focus {
+  border-color: #0a0a0a;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+}
+
+/* Tombol Aksi (Simpan / Submit / Bersihkan) */
+.btn,
+.btn-primary,
+.main button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #0a0a0a;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn:hover,
+.btn-primary:hover,
+.main button[type="submit"]:hover {
+  background: #262626;
+}
+
+.btn:active,
+.btn-primary:active,
+.main button[type="submit"]:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled,
+.btn-primary:disabled,
+.main button[type="submit"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary,
+.btn-clear {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #404040;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-secondary:hover,
+.btn-clear:hover {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+/* Alert / Notifikasi */
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  border: 1px solid #e5e5e5;
+  background: #f5f5f5;
+}
+
+.alert.success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.alert.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+/* =========================================================
+   6. PIN GATE OVERLAY (LOGO B BERNAFAS)
+   ========================================================= */
 #pin-gate {
   position: fixed;
   inset: 0;
@@ -260,6 +532,7 @@ a {
 .pin-title {
   font-size: 16px;
   font-weight: 600;
+  color: #0a0a0a;
   margin-bottom: 6px;
 }
 
@@ -278,7 +551,7 @@ a {
   animation: pinShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
-.pin-box {
+#pin-gate .pin-box {
   width: 46px;
   height: 54px;
   border-radius: 12px;
@@ -293,30 +566,36 @@ a {
   -webkit-text-security: disc;
 }
 
-.pin-box:focus {
+#pin-gate .pin-box:focus {
   border-color: #0a0a0a;
   box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
   transform: translateY(-2px);
 }
 
-#pin-gate.is-error .pin-box {
-  border-color: #dc2626;
-}
-
-.pin-status {
-  margin-top: 18px;
-  min-height: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #737373;
-}
-
-#pin-gate.is-error .pin-status {
-  color: #dc2626;
-}
+#pin-gate.is-error .pin-box { border-color: #dc2626; }
+.pin-status { margin-top: 18px; min-height: 20px; font-size: 13px; font-weight: 500; color: #737373; }
+#pin-gate.is-error .pin-status { color: #dc2626; }
 
 @keyframes pinShake {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-7px); }
   40%, 80% { transform: translateX(7px); }
+}
+
+/* =========================================================
+   7. RESPONSIVE (LAYAR KECIL / HP)
+   ========================================================= */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+  }
+  .form-grid,
+  .row {
+    grid-template-columns: 1fr;
+  }
 }
