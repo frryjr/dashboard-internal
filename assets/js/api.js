@@ -1,43 +1,125 @@
-function getSavedPin() {
-  return localStorage.getItem("noc_pin") || "";
-}
+// === KONFIGURASI PIN GATE ===
+const PIN_LENGTH = 6; // Ubah ke 4 kalau SECRET_PIN di Config.gs 4 digit
+const PIN_STORAGE_KEY = 'noc_dashboard_pin';
 
-function savePin(pin) {
-  localStorage.setItem("noc_pin", pin.trim());
-}
-
-async function callApi(action, payload = {}) {
-  const pin = getSavedPin();
-  if (!pin) throw new Error("Masukkan PIN di pojok kanan atas lalu klik Connect.");
-
-  const res = await fetch(APP_CONFIG.API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ pin, action, payload })
+// Fungsi kirim request anti-CORS ke GAS (pakai GAS_URL dari config.js)
+async function callGAS(action, payload = {}) {
+  const savedPin = localStorage.getItem(PIN_STORAGE_KEY) || payload.pin || '';
+  const response = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, pin: savedPin, ...payload }),
   });
-
-  if (!res.ok) throw new Error("Koneksi ke GAS gagal (" + res.status + ")");
-  const json = await res.json();
-  if (!json.ok) throw new Error(json.message || "Gagal memproses permintaan.");
-  return json;
+  return response.json();
 }
 
-function showAlert(msg, isError) {
-  const box = document.getElementById("alertBox");
-  if (!box) return;
-  box.textContent = msg;
-  box.className = "alert " + (isError ? "error" : "success");
+// Render & jalankan PIN Gate otomatis saat halaman dimuat
+function initPinGate() {
+  if (localStorage.getItem(PIN_STORAGE_KEY)) return; // Sudah login
+
+  const gate = document.createElement('div');
+  gate.id = 'pin-gate';
+
+  const boxesHTML = Array.from({ length: PIN_LENGTH }, (_, i) =>
+    `<input type="tel" inputmode="numeric" maxlength="1" class="pin-box" data-idx="${i}" autocomplete="off" />`
+  ).join('');
+
+  gate.innerHTML = `
+    <div class="pin-logo-wrap">
+      <div class="pin-logo-ring"></div>
+      <div class="pin-logo-core">B</div>
+    </div>
+    <h1 class="pin-title">NOC Dashboard</h1>
+    <p class="pin-subtitle">Masukkan ${PIN_LENGTH} digit PIN untuk melanjutkan</p>
+    <div class="pin-inputs" id="pin-inputs">${boxesHTML}</div>
+    <div class="pin-status" id="pin-status"></div>
+  `;
+
+  document.body.appendChild(gate);
+
+  const inputs = Array.from(gate.querySelectorAll('.pin-box'));
+  const inputsWrap = gate.querySelector('#pin-inputs');
+  const statusEl = gate.querySelector('#pin-status');
+
+  inputs[0].focus();
+
+  async function verifyEnteredPin() {
+    const pin = inputs.map((el) => el.value).join('');
+    if (pin.length < PIN_LENGTH) return;
+
+    gate.classList.remove('is-error');
+    gate.classList.add('is-loading');
+    statusEl.textContent = 'Memverifikasi PIN...';
+    inputs.forEach((el) => (el.disabled = true));
+
+    try {
+      const res = await callGAS('verifyPin', { pin });
+      if (res.status === 'success') {
+        localStorage.setItem(PIN_STORAGE_KEY, pin);
+        gate.classList.remove('is-loading');
+        gate.classList.add('is-success');
+        statusEl.textContent = 'Akses diterima';
+
+        setTimeout(() => {
+          gate.classList.add('unlocked');
+          setTimeout(() => gate.remove(), 460);
+        }, 300);
+      } else {
+        throw new Error(res.message || 'PIN tidak valid');
+      }
+    } catch (err) {
+      gate.classList.remove('is-loading');
+      gate.classList.add('is-error');
+      inputsWrap.classList.remove('shake');
+      void inputsWrap.offsetWidth; // reset animasi
+      inputsWrap.classList.add('shake');
+      statusEl.textContent = 'PIN salah, coba lagi.';
+
+      inputs.forEach((el) => {
+        el.disabled = false;
+        el.value = '';
+      });
+      inputs[0].focus();
+    }
+  }
+
+  inputs.forEach((input, idx) => {
+    input.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/\D/g, '');
+      e.target.value = val.slice(0, 1);
+      gate.classList.remove('is-error');
+      statusEl.textContent = '';
+
+      if (val && idx < PIN_LENGTH - 1) {
+        inputs[idx + 1].focus();
+      } else if (val && idx === PIN_LENGTH - 1) {
+        verifyEnteredPin();
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+        inputs[idx - 1].focus();
+      }
+    });
+
+    // Support paste langsung semua digit PIN
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, PIN_LENGTH);
+      pasted.split('').forEach((char, i) => {
+        if (inputs[i]) inputs[i].value = char;
+      });
+      if (pasted.length === PIN_LENGTH) verifyEnteredPin();
+      else if (inputs[pasted.length]) inputs[pasted.length].focus();
+    });
+  });
 }
 
-function hideAlert() {
-  const box = document.getElementById("alertBox");
-  if (box) box.className = "alert";
+// Opsional: pasang di tombol Logout pada sidebar.js
+function logoutPin() {
+  localStorage.removeItem(PIN_STORAGE_KEY);
+  location.reload();
 }
 
-function setLoading(form, isLoading) {
-  const btn = form.querySelector(".btn-submit");
-  if (!btn) return;
-  if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
-  btn.disabled = isLoading;
-  btn.textContent = isLoading ? "Menyimpan..." : btn.dataset.origText;
-}
+document.addEventListener('DOMContentLoaded', initPinGate);
