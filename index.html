@@ -54,20 +54,20 @@
       cekLogin();
     }
 
-    async function tesBacaData() {
-      const out = document.getElementById("output");
-      out.textContent = "Loading...";
-      const hasil = await getData("test");
+async function tesBacaData() {
+  const out = document.getElementById("output");
+  out.textContent = "Loading...";
 
-      if (hasil.status === "error" && hasil.message.includes("PIN")) {
-        logout();
-        document.getElementById("login-msg").textContent = hasil.message;
-        return;
-      }
-      out.textContent = JSON.stringify(hasil, null, 2);
+  try {
+    const hasil = await getData("test");
+
+    if (hasil.status === "error" && hasil.message.includes("PIN")) {
+      logout();
+      document.getElementById("login-msg").textContent = hasil.message;
+      return;
     }
-
-    cekLogin();
-  </script>
-</body>
-</html>
+    out.textContent = JSON.stringify(hasil, null, 2);
+  } catch (err) {
+    out.textContent = "ERROR: " + err.message;
+  }
+}
