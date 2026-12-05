@@ -180,6 +180,18 @@ async function handleUpdateTicket(e) {
     loadTicketInitialData();
   } catch (err) {
     showAlert(err.message, true);
+
+    // --- UI Helpers ---
+function syncBadge(el, prefix) {
+  el.className = prefix + el.value;
+}
+
+function fillNow(inputId) {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const el = document.getElementById(inputId);
+  if (el) el.value = now.toISOString().slice(0, 16);
+}
   }
   setLoading(form, false);
 }
