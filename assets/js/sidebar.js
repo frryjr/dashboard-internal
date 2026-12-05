@@ -2,18 +2,27 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
   const isSubPage = window.location.pathname.includes("/pages/");
   const base = isSubPage ? "../../" : "./";
 
+  // Otomatis buka grup kalau user sedang di salah satu sub-menu 1, 2, atau 3
+  const isReportOpen = ["ticket", "cpaas", "cloudx"].includes(activeId);
+
   const sidebarHTML = `
     <aside class="sidebar" id="sidebar">
       <div class="brand">NOC DASHBOARD</div>
+
       <div>
         <div class="menu-label">Utama</div>
         <div class="nav-list">
           <a href="${base}index.html" class="nav-link ${activeId === 'home' ? 'active' : ''}">Beranda</a>
         </div>
       </div>
-      <div>
-        <div class="menu-label">Log Input</div>
-        <div class="nav-list">
+
+      <!-- GRUP: REPORT SURVEILLANCE -->
+      <div class="menu-group">
+        <button class="group-toggle ${isReportOpen ? 'open' : ''}" onclick="toggleGroup(this)">
+          <span>Report Surveillance</span>
+          <span class="arrow">▾</span>
+        </button>
+        <div class="nav-list group-items ${isReportOpen ? 'show' : ''}">
           <a href="${base}pages/log-input/ticket.html" class="nav-link ${activeId === 'ticket' ? 'active' : ''}">1. Ticket CTS/IPDM</a>
           <a href="${base}pages/log-input/cpaas.html" class="nav-link ${activeId === 'cpaas' ? 'active' : ''}">2. Laporan CPaaS</a>
           <a href="${base}pages/log-input/cloudx.html" class="nav-link ${activeId === 'cloudx' ? 'active' : ''}">3. CloudX Grafana</a>
@@ -43,4 +52,9 @@ function renderLayout(pageTitle, activeId, onPinConnected) {
     if (typeof onPinConnected === "function") onPinConnected();
     else showAlert("PIN disimpan!", false);
   });
+}
+
+function toggleGroup(btn) {
+  btn.classList.toggle("open");
+  btn.nextElementSibling.classList.toggle("show");
 }
