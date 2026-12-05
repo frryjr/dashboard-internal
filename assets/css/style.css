@@ -1328,3 +1328,215 @@ select.st-Closed { border-left: 4px solid #10b981; }
 .aging-danger { background: #fee2e2; color: #b91c1c; }
 .noc-copy-btn { font-size: 11px; padding: 2px 6px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; cursor: pointer; }
 .noc-copy-btn:hover { background: #f8fafc; }
+
+
+/* =========================================================
+   TICKET UX SYSTEM — CHUNKING, MODE COLOR & PROPORTIONALITY
+   ========================================================= */
+
+/* 1. Proporsi Layout Utama: 65% Form | 35% Panel Kanan */
+.noc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* 2. Grid Proporsional di Dalam Form */
+.noc-grid-2-1 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+
+.noc-grid-14-1 {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 12px;
+}
+
+.noc-grid-1-14 {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 12px;
+}
+
+/* Biar input datetime-local + tombol Sekarang gak pernah luber */
+.noc-input-group {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.noc-input-group input {
+  flex: 1;
+  min-width: 0;
+}
+.btn-now {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 3. Mode Color-Coding (Biru = Input Baru, Amber = Update/Close) */
+#btnModeNew.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+#btnModeUpdate.active {
+  background: #d97706;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.noc-card-new {
+  border-top: 4px solid #2563eb;
+}
+
+.noc-card-update {
+  border-top: 4px solid #d97706;
+}
+
+/* 4. Chunking / Zona Form */
+.noc-zone {
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.noc-zone:last-of-type {
+  margin-bottom: 16px;
+}
+
+.noc-zone-core {
+  background: #f8fbff;
+  border-color: #dbeafe;
+  border-left: 3px solid #2563eb;
+}
+
+.noc-zone-update-core {
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left: 3px solid #d97706;
+}
+
+.noc-zone-muted {
+  background: #f8fafc;
+  border-color: #eef2f6;
+}
+
+.noc-zone-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #334155;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 5. Badge Kecil Zona */
+.noc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.badge-req  { background: #dbeafe; color: #1d4ed8; }
+.badge-warn { background: #fef3c7; color: #b45309; }
+.badge-opt  { background: #e2e8f0; color: #475569; }
+
+/* 6. Hierarki Visual Field (Wajib & Service Impact) */
+.noc-card-new .noc-field input:required,
+.noc-card-new .noc-field select:required {
+  border-left: 3px solid #2563eb;
+}
+
+.noc-card-update .noc-field input:required,
+.noc-card-update .noc-field select:required {
+  border-left: 3px solid #d97706;
+}
+
+.noc-input-highlight {
+  font-weight: 500;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+/* 7. Tombol Submit Tegas (Fitts's Law) */
+.noc-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-submit-lg {
+  min-width: 190px;
+  padding: 11px 22px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.btn-update {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.btn-update:hover {
+  background: #b45309;
+  border-color: #b45309;
+}
+
+/* 8. Drop-Zone Cue untuk Quick Paste */
+.noc-paste-card {
+  border: 2px dashed #cbd5e1;
+  background: #f8fafc;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.noc-paste-card:focus-within {
+  border-color: #2563eb;
+  background: #ffffff;
+}
+
+.noc-paste-card textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* 9. Search Box di Live Verification */
+.noc-search-wrap {
+  margin-bottom: 10px;
+}
+
+.noc-search-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 10. Responsif Tablet & Mobile */
+@media (max-width: 960px) {
+  .noc-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .noc-grid-2-1,
+  .noc-grid-14-1,
+  .noc-grid-1-14 {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-submit-lg {
+    width: 100%;
+  }
+}
