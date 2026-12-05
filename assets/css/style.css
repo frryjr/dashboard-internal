@@ -544,7 +544,7 @@ a.menu-card:hover,
   justify-content: center;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
   overflow: hidden;
-  animation: breatheCore 1.3s ease-in-out infinite;
+  animation: breatheCore 7.8s ease-in-out infinite;
   transition: background-color 0.25s ease, transform 0.15s ease;
   user-select: none;
 }
