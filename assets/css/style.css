@@ -465,10 +465,10 @@ a.menu-card:hover,
   /* Gradasi warna matahari terbit yang lembut */
   background: linear-gradient(
     -45deg,
-    #fff7ed,  /* Krem fajar */
-    #000080,  /* Peach lembut */
+    #DD0004,  /* Krem fajar */
+    #fde68a,  /* Peach lembut */
     #fde68a,  /* Kuning hangat matahari */
-    #000080,  /* Pink langit pagi */
+    #DD0004,  /* merah */
     #fafafa   /* Putih bersih */
   );
   background-size: 300% 300%;
