@@ -1,26 +1,23 @@
-// Ambil PIN yang tersimpan di browser
-function getPin() {
-  return localStorage.getItem("dashboard_pin") || "";
+function getSavedPin() {
+  return localStorage.getItem("noc_pin") || "";
 }
 
-// Fungsi BACA data (GET)
-async function getData(menu) {
-  const url = `${CONFIG.API_URL}?pin=${encodeURIComponent(getPin())}&menu=${encodeURIComponent(menu)}`;
-  const res = await fetch(url);
-  return await res.json();
+function savePin(pin) {
+  localStorage.setItem("noc_pin", pin.trim());
 }
 
-// Fungsi SIMPAN data (POST) - pakai text/plain biar bebas CORS
-async function postData(menu, action, payloadData) {
-  const res = await fetch(CONFIG.API_URL, {
+async function callApi(action, payload = {}) {
+  const pin = getSavedPin();
+  if (!pin) throw new Error("Masukkan PIN dulu di pojok kanan atas.");
+
+  const res = await fetch(APP_CONFIG.API_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      pin: getPin(),
-      menu: menu,
-      action: action,
-      data: payloadData
-    })
+    body: JSON.stringify({ pin, action, payload })
   });
-  return await res.json();
+
+  if (!res.ok) throw new Error("Koneksi ke GAS gagal (" + res.status + ")");
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.message || "Gagal memproses permintaan.");
+  return json;
 }
