@@ -1318,3 +1318,13 @@ select.st-Closed { border-left: 4px solid #10b981; }
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   MODULE: (Aging Badge & Copy Button)
+   ========================================= */
+.noc-live-meta { display: flex; align-items: center; gap: 6px; }
+.noc-aging { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #f1f5f9; color: #475569; }
+.aging-warn { background: #fef3c7; color: #b45309; }
+.aging-danger { background: #fee2e2; color: #b91c1c; }
+.noc-copy-btn { font-size: 11px; padding: 2px 6px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; cursor: pointer; }
+.noc-copy-btn:hover { background: #f8fafc; }
