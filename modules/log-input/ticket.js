@@ -9,7 +9,8 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 function clearPaste() {
-  document.getElementById("quickPaste").value = "";
+  const el = document.getElementById("quickPaste");
+  if (el) el.value = "";
 }
 
 function setTicketMode(mode) {
@@ -84,7 +85,11 @@ function parseBroadcast(raw) {
 
     if (alarm) document.getElementById("t_type").value = "Alarm/Event";
     if (apn) document.getElementById("t_service").value = "APN";
-    if (["MINOR", "MAJOR", "CRITICAL"].includes(severity)) document.getElementById("t_severity").value = severity;
+    if (["MINOR", "MAJOR", "CRITICAL"].includes(severity)) {
+      const sevEl = document.getElementById("t_severity");
+      sevEl.value = severity;
+      syncBadge(sevEl, "sev-");
+    }
     if (startTime) document.getElementById("t_start").value = startTime;
     if (regional) document.getElementById("t_region").value = regional;
     if (ne) document.getElementById("t_ne").value = ne;
@@ -102,7 +107,9 @@ function parseBroadcast(raw) {
       fillTicketDetail();
       if (clearTime) {
         document.getElementById("u_endtime").value = clearTime;
-        document.getElementById("u_status").value = "Closed";
+        const stEl = document.getElementById("u_status");
+        stEl.value = "Closed";
+        syncBadge(stEl, "st-");
       }
       showAlert("Tiket " + ticketId + " ditemukan! Lengkapi Action & PIC lalu klik Update.", false);
     } else {
@@ -116,7 +123,9 @@ function fillTicketDetail() {
   if (idx === "") return;
   const t = openTicketsData[idx];
   document.getElementById("u_impact").value = t.serviceImpact || "";
-  document.getElementById("u_status").value = t.status || "Open";
+  const stEl = document.getElementById("u_status");
+  stEl.value = t.status || "Open";
+  syncBadge(stEl, "st-");
   document.getElementById("u_l2open").value = t.l2Open || "";
   document.getElementById("u_problem").value = t.problem || "";
   document.getElementById("u_action").value = t.action || "";
@@ -180,9 +189,13 @@ async function handleUpdateTicket(e) {
     loadTicketInitialData();
   } catch (err) {
     showAlert(err.message, true);
+  }
+  setLoading(form, false);
+}
 
-    // --- UI Helpers ---
+// --- UI Helpers ---
 function syncBadge(el, prefix) {
+  if (!el) return;
   el.className = prefix + el.value;
 }
 
@@ -191,7 +204,4 @@ function fillNow(inputId) {
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   const el = document.getElementById(inputId);
   if (el) el.value = now.toISOString().slice(0, 16);
-}
-  }
-  setLoading(form, false);
 }
