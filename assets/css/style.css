@@ -632,7 +632,30 @@ a.menu-card:hover,
   animation: pinShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
+#pin-gate .pin-inputs input,
 #pin-gate .pin-box {
+  width: 46px !important;
+  height: 54px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1.5px solid #e5e5e5;
+  background: #ffffff;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: #0a0a0a;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  -webkit-text-security: disc;
+}
+
+#pin-gate .pin-inputs input:focus,
+#pin-gate .pin-box:focus {
+  border-color: #0a0a0a;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+  transform: translateY(-2px);
+}
 
 /* =========================================================
    7. RESPONSIVE (LAYAR KECIL / HP)
