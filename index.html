@@ -3,71 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Internal</title>
+  <title>Tes Dashboard</title>
   <style>
-    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #111; }
-    .hidden { display: none; }
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
     input, button { padding: 8px 12px; font-size: 14px; }
-    pre { background: #f4f4f4; padding: 12px; overflow-x: auto; border: 1px solid #ddd; }
+    pre { background: #f4f4f4; padding: 12px; border: 1px solid #ddd; white-space: pre-wrap; }
   </style>
 </head>
 <body>
 
-  <!-- Layar Input PIN -->
-  <div id="login-box">
-    <h2>Masuk Dashboard</h2>
-    <input type="password" id="pin-input" placeholder="Masukkan PIN">
-    <button onclick="simpanPin()">Masuk</button>
-    <p id="login-msg" style="color: red;"></p>
-  </div>
+  <h2>Tes Koneksi GAS</h2>
+  
+  <input type="password" id="pin" placeholder="Masukkan PIN GAS">
+  <button onclick="tesKoneksi()">Tes Baca Data</button>
 
-  <!-- Layar Utama -->
-  <div id="app-box" class="hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2>Dashboard Internal</h2>
-      <button onclick="logout()">Keluar</button>
-    </div>
-    <button onclick="tesBacaData()">Tes Baca Data (Test_API)</button>
-    <pre id="output">Klik tombol di atas untuk tes koneksi...</pre>
-  </div>
+  <pre id="hasil">Belum dites...</pre>
 
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/api.js"></script>
   <script>
-    function cekLogin() {
-      const adaPin = Boolean(getPin());
-      document.getElementById("login-box").classList.toggle("hidden", adaPin);
-      document.getElementById("app-box").classList.toggle("hidden", !adaPin);
+    // GANTI BARIS DI BAWAH INI DENGAN URL /exec LO
+    const API_URL = "TEMPEL_URL_GAS_LO_DI_SINI";
+
+    async function tesKoneksi() {
+      const box = document.getElementById("hasil");
+      const pin = document.getElementById("pin").value.trim();
+
+      if (!pin) {
+        box.textContent = "Isi PIN dulu bray!";
+        return;
+      }
+
+      box.textContent = "Lagi ngambil data...";
+
+      try {
+        const url = `${API_URL}?pin=${encodeURIComponent(pin)}&menu=test`;
+        const res = await fetch(url);
+        const data = await res.json();
+        box.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        box.textContent = "GAGAL: " + err.message;
+      }
     }
+  </script>
 
-    function simpanPin() {
-      const pin = document.getElementById("pin-input").value.trim();
-      if (!pin) return;
-      localStorage.setItem("dashboard_pin", pin);
-      cekLogin();
-      tesBacaData();
-    }
-
-    function logout() {
-      localStorage.removeItem("dashboard_pin");
-      document.getElementById("pin-input").value = "";
-      cekLogin();
-    }
-
-async function tesBacaData() {
-  const out = document.getElementById("output");
-  out.textContent = "Loading...";
-
-  try {
-    const hasil = await getData("test");
-
-    if (hasil.status === "error" && hasil.message.includes("PIN")) {
-      logout();
-      document.getElementById("login-msg").textContent = hasil.message;
-      return;
-    }
-    out.textContent = JSON.stringify(hasil, null, 2);
-  } catch (err) {
-    out.textContent = "ERROR: " + err.message;
-  }
-}
+</body>
+</html>
