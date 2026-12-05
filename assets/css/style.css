@@ -1,21 +1,170 @@
-/* Grouping Dropdown Sidebar */
-.group-toggle {
-  width: 100%;
-  background: transparent;
-  border: none;
-  padding: 9px 10px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #111111;
+/* === PIN GATE OVERLAY === */
+#pin-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #fafafa;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  cursor: pointer;
+  justify-content: center;
+  padding: 24px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.group-toggle:hover { background: #eaeaea; }
-.group-toggle .arrow { transition: transform 0.2s ease; font-size: 12px; }
-.group-toggle.open .arrow { transform: rotate(180deg); }
 
-.group-items { display: none; padding-left: 10px; margin-top: 4px; }
-.group-items.show { display: flex; }
+#pin-gate.unlocked {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+/* === LOGO INTERAKTIF (GERAKAN NAFAS) === */
+.pin-logo-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+/* Ring luar yang mengembang seperti hembusan nafas */
+.pin-logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  border: 1.5px solid rgba(10, 10, 10, 0.16);
+  animation: breatheRing 3.4s ease-in-out infinite;
+}
+
+.pin-logo-core {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  animation: breatheCore 3.4s ease-in-out infinite;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+  user-select: none;
+}
+
+/* Reaksi logo saat loading cek ke GAS */
+#pin-gate.is-loading .pin-logo-core {
+  animation: breatheCore 1s ease-in-out infinite;
+}
+#pin-gate.is-loading .pin-logo-ring {
+  animation: breatheRing 1s ease-in-out infinite;
+}
+
+/* Reaksi logo saat PIN salah */
+#pin-gate.is-error .pin-logo-core {
+  background: #dc2626;
+}
+#pin-gate.is-error .pin-logo-ring {
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+/* Reaksi logo saat PIN benar */
+#pin-gate.is-success .pin-logo-core {
+  background: #16a34a;
+  transform: scale(1.08);
+}
+
+@keyframes breatheCore {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.10);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.18);
+  }
+}
+
+@keyframes breatheRing {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.75;
+  }
+}
+
+/* === JUDUL & KOTAK INPUT PIN === */
+.pin-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0a0a0a;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+
+.pin-subtitle {
+  font-size: 13px;
+  color: #737373;
+  margin: 0 0 24px;
+}
+
+.pin-inputs {
+  display: flex;
+  gap: 10px;
+}
+
+.pin-inputs.shake {
+  animation: pinShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.pin-box {
+  width: 46px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1.5px solid #e5e5e5;
+  background: #ffffff;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: #0a0a0a;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  -webkit-text-security: disc; /* Masking titik ala iOS/macOS */
+}
+
+.pin-box:focus {
+  border-color: #0a0a0a;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+  transform: translateY(-2px);
+}
+
+#pin-gate.is-error .pin-box {
+  border-color: #dc2626;
+}
+
+.pin-status {
+  margin-top: 18px;
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #737373;
+}
+
+#pin-gate.is-error .pin-status {
+  color: #dc2626;
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
