@@ -599,3 +599,239 @@ a.menu-card:hover,
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   MODULE: LOG-INPUT (TICKET, CPAAS, CLOUDX)
+   ========================================= */
+.noc-wrap {
+  --card-bg: #ffffff;
+  --input-bg: #f9fafb;
+  --border-col: #e5e7eb;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --accent-main: #111827;
+  --accent-hover: #374151;
+  max-width: 960px;
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.noc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.noc-title h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.noc-title span {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Segmented Toggle */
+.noc-wrap .sub-toggle {
+  display: inline-flex;
+  background: #f3f4f6;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-col);
+  gap: 4px;
+  margin: 0;
+}
+
+.noc-wrap .sub-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.noc-wrap .sub-btn.active {
+  background: var(--accent-main);
+  color: #ffffff;
+}
+
+/* Quick Paste Box */
+.noc-wrap .paste-box {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  transition: border-color 0.2s;
+}
+
+.noc-wrap .paste-box:focus-within {
+  border-style: solid;
+  border-color: var(--accent-main);
+}
+
+.noc-wrap .paste-box label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.noc-wrap .btn-clear-paste {
+  background: #ffffff;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-col);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.noc-wrap .btn-clear-paste:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+.noc-wrap #quickPaste {
+  width: 100%;
+  min-height: 54px;
+  max-height: 120px;
+  background: #ffffff;
+  border: 1px solid var(--border-col);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* Main Form Card */
+.noc-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-col);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.form-section-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  font-weight: 700;
+  margin: 18px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-col);
+}
+
+.form-section-label:first-child { margin-top: 0; }
+
+/* Grid System */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.col-span-2 { grid-column: span 2; }
+
+.noc-wrap .form-group {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.noc-wrap .form-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.req { color: #dc2626; }
+
+.noc-wrap input[type="text"],
+.noc-wrap input[type="datetime-local"],
+.noc-wrap select,
+.noc-wrap textarea {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--border-col);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.noc-wrap textarea { min-height: 68px; resize: vertical; }
+
+.noc-wrap input:focus,
+.noc-wrap select:focus,
+.noc-wrap textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--accent-main);
+  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
+}
+
+/* Color-coded Severity & Status */
+select.sev-MINOR    { border-left: 4px solid #0284c7 !important; }
+select.sev-MAJOR    { border-left: 4px solid #d97706 !important; }
+select.sev-CRITICAL { border-left: 4px solid #dc2626 !important; color: #b91c1c !important; font-weight: 700; }
+
+select.stat-Open     { border-left: 4px solid #d97706 !important; }
+select.stat-Resolved { border-left: 4px solid #0284c7 !important; }
+select.stat-Closed   { border-left: 4px solid #059669 !important; }
+
+/* Shortcut Button Now */
+.btn-now {
+  background: #ffffff;
+  border: 1px solid var(--border-col);
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-now:hover { background: #f3f4f6; }
+
+/* Submit Button */
+.noc-wrap .btn-submit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 16px;
+  background: var(--accent-main);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.noc-wrap .btn-submit:hover { background: var(--accent-hover); }
+.noc-wrap .btn-submit:active { transform: scale(0.99); }
+
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .col-span-2 { grid-column: span 1; }
+}
