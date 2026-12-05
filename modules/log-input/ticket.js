@@ -4,9 +4,19 @@ let currentTicketMode = "new";
 renderLayout("Log Input — Ticket CTS/IPDM", "ticket", loadTicketInitialData);
 
 window.addEventListener("DOMContentLoaded", () => {
+  autoDetectShift();
   if (getSavedPin()) loadTicketInitialData();
   else showAlert("Masukkan PIN di pojok kanan atas lalu klik Connect.", true);
 });
+
+function autoDetectShift() {
+  const shiftEl = document.getElementById("t_shift");
+  if (!shiftEl) return;
+  const now = new Date();
+  const totalMin = now.getHours() * 60 + now.getMinutes();
+  // Pagi: 06:30 (390) s/d 18:30 (1110)
+  shiftEl.value = (totalMin >= 390 && totalMin < 1110) ? "Pagi" : "Malam";
+}
 
 function clearPaste() {
   const el = document.getElementById("quickPaste");
@@ -42,10 +52,49 @@ async function loadTicketInitialData() {
       : `<option value="">-- Pilih Ticket Number --</option>` +
         openTicketsData.map((t, idx) => `<option value="${idx}">${t.ticketNumber} | ${t.serviceImpact || t.ne || '-'} (${t.status})</option>`).join("");
 
+    renderOpenTicketsList();
     showAlert("Terhubung! Siap input atau update tiket.", false);
   } catch (err) {
     showAlert(err.message, true);
   }
+}
+
+function renderOpenTicketsList() {
+  const listEl = document.getElementById("openTicketsList");
+  const badgeEl = document.getElementById("openCountBadge");
+  if (badgeEl) badgeEl.textContent = openTicketsData.length;
+  if (!listEl) return;
+
+  if (openTicketsData.length === 0) {
+    listEl.innerHTML = `<div class="noc-empty">Belum ada tiket Open di Spreadsheet.</div>`;
+    return;
+  }
+
+  // Tampilkan 8 tiket terbaru (urutan dibalik agar yang baru masuk di paling atas)
+  const latest = openTicketsData
+    .map((t, idx) => ({ ...t, _idx: idx }))
+    .reverse()
+    .slice(0, 8);
+
+  listEl.innerHTML = latest.map(t => `
+    <button type="button" class="noc-live-item" onclick="quickSelectTicket(${t._idx})">
+      <div class="noc-live-top">
+        <span class="noc-live-id">${t.ticketNumber}</span>
+        <span class="noc-live-status">${t.status || 'Open'}</span>
+      </div>
+      <div class="noc-live-sub">${t.serviceImpact || t.ne || '-'}</div>
+    </button>
+  `).join("");
+}
+
+function quickSelectTicket(idx) {
+  setTicketMode("update");
+  const uSelect = document.getElementById("u_select");
+  if (uSelect) {
+    uSelect.value = idx;
+    fillTicketDetail();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function parseBroadcast(raw) {
@@ -76,6 +125,9 @@ function parseBroadcast(raw) {
   const ne = extract("NE");
 
   if (currentTicketMode === "new") {
+    // Cek duplikat terhadap daftar Open di Spreadsheet
+    const isDup = ticketId && openTicketsData.some(t => t.ticketNumber.toLowerCase() === ticketId.toLowerCase());
+
     if (ticketId) document.getElementById("t_number").value = ticketId;
 
     let fullImpact = serviceImpact;
@@ -99,7 +151,11 @@ function parseBroadcast(raw) {
     if (alarm) remarks.push("Alarm: " + alarm);
     if (remarks.length > 0) document.getElementById("t_remark").value = remarks.join(" | ");
 
-    showAlert("Teks broadcast berhasil dibaca! Cek & pilih L1 Open lalu simpan.", false);
+    if (isDup) {
+      showAlert("Perhatian: Tiket " + ticketId + " sudah ada di daftar Open! Cek tab Update agar tidak dobel.", true);
+    } else {
+      showAlert("Broadcast terbaca! Cek data & pilih L1 Open lalu klik Simpan.", false);
+    }
   } else if (ticketId) {
     const foundIdx = openTicketsData.findIndex(t => t.ticketNumber.toLowerCase() === ticketId.toLowerCase());
     if (foundIdx !== -1) {
@@ -154,6 +210,7 @@ async function handleNewTicket(e) {
     });
     showAlert(res.message, false);
     form.reset();
+    autoDetectShift();
     clearPaste();
     loadTicketInitialData();
   } catch (err) {
