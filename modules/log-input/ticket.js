@@ -53,7 +53,7 @@ function parseBroadcast(raw) {
 
   const keys = "Ticket ID|Alarm|Corporate|Service Impact|KPI Impact|APN|Severity|Start Time|Clear Time|Regional|NE|Thanks & Regards";
   const extract = key => {
-    const regex = new RegExp(key + "\\s*:\\s*([\\s\\S]*?)(?=\\s+(?:" + keys + ")\\s*(?::|$)|$)", "i");
+    const regex = new RegExp(key + "\\s*:\\s*([\\s\\S]*?)(?=\\s+(?:" + keys + ")\\s*(?::|,|$)|$)", "i");
     const m = raw.match(regex);
     return m ? m[1].replace(/\s+/g, " ").trim() : "";
   };
