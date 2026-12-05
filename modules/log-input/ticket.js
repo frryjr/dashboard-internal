@@ -237,7 +237,7 @@ async function handleUpdateTicket(e) {
       l2Closed: document.getElementById("u_l2closed").value,
       l1Closed: document.getElementById("u_l1closed").value,
       problem: document.getElementById("u_problem").value,
-      action: document.getElementById("u_action").value,
+      ticketAction: document.getElementById("u_action").value, // <-- ubah dari action jadi ticketAction
       remark: document.getElementById("u_remark").value
     });
     showAlert(res.message, false);
