@@ -1,5 +1,5 @@
 // === KONFIGURASI PIN GATE ===
-const PIN_LENGTH = 6; // Ubah ke 4 kalau SECRET_PIN di Config.gs 4 digit
+const PIN_LENGTH = 4; // Ubah ke 4 kalau SECRET_PIN di Config.gs 4 digit
 const PIN_STORAGE_KEY = 'noc_dashboard_pin';
 
 // Fungsi kirim request anti-CORS ke GAS (pakai GAS_URL dari config.js)
