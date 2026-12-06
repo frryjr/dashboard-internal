@@ -318,3 +318,123 @@ function toggleGroup(btn) {
   btn.classList.toggle("open");
   btn.nextElementSibling.classList.toggle("show");
 }
+
+/* =========================================================
+   COSMIC 3D BACKGROUND FOR #pin-gate (AUTO-INJECT)
+   ========================================================= */
+(() => {
+  function initPinCosmic(gate) {
+    if (!gate || gate.querySelector('#pin-cosmic-bg')) return;
+
+    // Otomatis bikin & selipin <canvas> di belakang form login
+    const canvas = document.createElement('canvas');
+    canvas.id = 'pin-cosmic-bg';
+    gate.prepend(canvas);
+
+    const ctx = canvas.getContext('2d');
+    let w, h, cx, cy;
+    const STAR_COUNT = 550;
+    const MAX_DEPTH = 1200;
+
+    let speed = 38;           // Tarikan awal kencang
+    const TARGET_SPEED = 1.4; // Kecepatan pelan setelah ngerem
+    const DECEL_RATE = 0.025; // Kehalusan rem
+
+    const stars = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      cx = w > 768 ? w * 0.38 : w * 0.5;
+      cy = h * 0.5;
+    }
+
+    function createStar(randomZ = true) {
+      return {
+        x: (Math.random() - 0.5) * w * 2.2,
+        y: (Math.random() - 0.5) * h * 2.2,
+        z: randomZ ? Math.random() * MAX_DEPTH : MAX_DEPTH,
+        pz: MAX_DEPTH,
+        size: Math.random() * 1.6 + 0.6
+      };
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push(createStar(true));
+    }
+
+    function animate() {
+      if (!document.body.contains(gate) || gate.classList.contains('unlocked')) {
+        window.removeEventListener('resize', resize);
+        return;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      speed += (TARGET_SPEED - speed) * DECEL_RATE;
+
+      const fov = Math.min(w, h) * 0.85;
+
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const s = stars[i];
+        s.pz = s.z;
+        s.z -= speed;
+
+        if (s.z <= 1) {
+          s.x = (Math.random() - 0.5) * w * 2.2;
+          s.y = (Math.random() - 0.5) * h * 2.2;
+          s.z = MAX_DEPTH;
+          s.pz = MAX_DEPTH;
+          continue;
+        }
+
+        const sx = (s.x / s.z) * fov + cx;
+        const sy = (s.y / s.z) * fov + cy;
+
+        if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
+
+        const depthRatio = 1 - s.z / MAX_DEPTH;
+        const alpha = Math.min(1, depthRatio * 1.25);
+        const radius = Math.max(0.7, depthRatio * s.size * 2.6);
+
+        if (speed > 4) {
+          const px = (s.x / s.pz) * fov + cx;
+          const py = (s.y / s.pz) * fov + cy;
+          ctx.strokeStyle = `rgba(0, 0, 0, ${alpha * 0.85})`;
+          ctx.lineWidth = radius;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = `rgba(0, 0, 0, ${alpha * 0.9})`;
+          ctx.fillRect(sx - radius / 2, sy - radius / 2, radius, radius);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  }
+
+  // Cek langsung kalau #pin-gate sudah keburu dirender
+  const existingGate = document.getElementById('pin-gate');
+  if (existingGate) {
+    initPinCosmic(existingGate);
+    return;
+  }
+
+  // Kalau #pin-gate baru muncul belakangan lewat renderLayout(), pantau otomatis
+  const observer = new MutationObserver(() => {
+    const gate = document.getElementById('pin-gate');
+    if (gate) {
+      observer.disconnect();
+      initPinCosmic(gate);
+    }
+  });
+
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
