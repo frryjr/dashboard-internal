@@ -907,11 +907,22 @@
 
       const ctx = canvas.getContext('2d');
       let w, h, cx, cy;
-      const STAR_COUNT = 2000;
+
+      // Jumlah partikel banyak & padat
+      const STAR_COUNT = 1800;
       const MAX_DEPTH = 1200;
-      let speed = 38;
-      const TARGET_SPEED = 0.7;
-      const DECEL_RATE = 1;
+
+      // Pola 4 detik cepat, 4 detik pelan (total siklus 8 detik)
+      const FAST_DURATION = 4000;
+      const SLOW_DURATION = 4000;
+      const CYCLE_DURATION = FAST_DURATION + SLOW_DURATION;
+
+      const FAST_SPEED = 28;    // Kecepatan pas mode cepat
+      const SLOW_SPEED = 1.2;   // Kecepatan pas mode pelan
+      const SMOOTHNESS = 0.045; // Kehalusan transisi ngegas & ngerem
+
+      let speed = FAST_SPEED;
+      const startTime = performance.now();
       const stars = [];
 
       function resize() {
@@ -926,40 +937,54 @@
 
       for (let i = 0; i < STAR_COUNT; i++) {
         stars.push({
-          x: (Math.random() - 0.5) * w * 2.2,
-          y: (Math.random() - 0.5) * h * 2.2,
+          x: (Math.random() - 0.5) * w * 1.6,
+          y: (Math.random() - 0.5) * h * 1.6,
           z: Math.random() * MAX_DEPTH,
           pz: MAX_DEPTH,
-          size: Math.random() * 1.6 + 0.6
+          size: Math.random() * 1.8 + 0.6
         });
       }
 
-      function animate() {
-        if (!document.body.contains(gate) || gate.classList.contains('unlocked')) return;
+      function animate(now) {
+        if (!document.body.contains(gate) || gate.classList.contains('unlocked')) {
+          window.removeEventListener('resize', resize);
+          return;
+        }
+
         ctx.clearRect(0, 0, w, h);
-        speed += (TARGET_SPEED - speed) * DECEL_RATE;
+
+        // Hitung posisi waktu di siklus 8 detik (0 - 4000ms cepat, 4000 - 8000ms pelan)
+        const cycleTime = (now - startTime) % CYCLE_DURATION;
+        const targetSpeed = cycleTime < FAST_DURATION ? FAST_SPEED : SLOW_SPEED;
+
+        // Transisi halus antara cepat dan pelan
+        speed += (targetSpeed - speed) * SMOOTHNESS;
+
         const fov = Math.min(w, h) * 0.85;
 
         for (let i = 0; i < STAR_COUNT; i++) {
           const s = stars[i];
           s.pz = s.z;
           s.z -= speed;
+
           if (s.z <= 1) {
-            s.x = (Math.random() - 0.5) * w * 2.2;
-            s.y = (Math.random() - 0.5) * h * 2.2;
+            s.x = (Math.random() - 0.5) * w * 1.6;
+            s.y = (Math.random() - 0.5) * h * 1.6;
             s.z = MAX_DEPTH;
             s.pz = MAX_DEPTH;
             continue;
           }
+
           const sx = (s.x / s.z) * fov + cx;
           const sy = (s.y / s.z) * fov + cy;
+
           if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
 
           const depthRatio = 1 - s.z / MAX_DEPTH;
           const alpha = Math.min(1, depthRatio * 1.25);
-          const radius = Math.max(1.2, depthRatio * s.size * 4.0);
+          const radius = Math.max(0.8, depthRatio * s.size * 2.8);
 
-          if (speed > 4) {
+          if (speed > 5) {
             const px = (s.x / s.pz) * fov + cx;
             const py = (s.y / s.pz) * fov + cy;
             ctx.strokeStyle = `rgba(0, 0, 0, ${alpha * 0.85})`;
@@ -973,9 +998,11 @@
             ctx.fillRect(sx - radius / 2, sy - radius / 2, radius, radius);
           }
         }
+
         requestAnimationFrame(animate);
       }
-      animate();
+
+      requestAnimationFrame(animate);
     }
 
     const check = setInterval(() => {
@@ -987,7 +1014,6 @@
     }, 50);
   })();
   </script>
-</body>
   
 </body>
 </html>
