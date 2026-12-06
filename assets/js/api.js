@@ -79,7 +79,7 @@ function initPinGate() {
       <div class="pin-logo-ring"></div>
       <div class="pin-logo-core">B</div>
     </div>
-    <h1 class="pin-title">NOC Dashboard</h1>
+    <h1 class="pin-title">B2B Surveillance</h1>
     <p class="pin-subtitle">Pilih nama operator & masukkan ${PIN_LENGTH} digit PIN</p>
     <select id="pin-user" class="pin-user-select">${memberOptions}</select>
     <div class="pin-inputs" id="pin-inputs">${boxesHTML}</div>
