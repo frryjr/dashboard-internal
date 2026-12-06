@@ -455,7 +455,7 @@ a.menu-card:hover,
   color: #991b1b;
 }
 /* =========================================================
-   6. PIN GATE OVERLAY (RED COSMIC SPACE, RIGHT-ALIGNED LOGIN)
+   6. PIN GATE OVERLAY (RED COSMIC 3D, RIGHT-ALIGNED LOGIN)
    ========================================================= */
 #pin-gate {
   --pin-count: 4; /* Ubah jadi 6 jika PIN lo 6 digit */
@@ -469,11 +469,8 @@ a.menu-card:hover,
   overflow-x: hidden;
   overflow-y: auto;
 
-  /* Background nebula merah gelap */
-  background:
-    radial-gradient(circle at 32% 50%, rgba(220, 38, 38, 0.32) 0%, rgba(127, 29, 29, 0.15) 38%, rgba(10, 2, 2, 0) 70%),
-    radial-gradient(circle at 85% 20%, rgba(185, 28, 28, 0.25) 0%, rgba(0, 0, 0, 0) 45%),
-    linear-gradient(135deg, #090101 0%, #2a0404 42%, #5c0b0b 75%, #160202 100%);
+  /* Background merah menyala ke merah gelap biar partikel hitam kontras tajam */
+  background: radial-gradient(circle at 38% 50%, #dc2626 0%, #991b1b 48%, #450a0a 100%);
 
   display: flex;
   flex-direction: column;
@@ -484,70 +481,14 @@ a.menu-card:hover,
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Layer 1 & 2: Bintang putih + debu kosmik hitam (bergerak maju pelan) */
-#pin-gate::before,
-#pin-gate::after {
-  content: "";
+/* Canvas Cosmic 3D di belakang form */
+#pin-cosmic-bg {
   position: fixed;
-  inset: -20%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 0;
-  /* Titik pusat gerakan agak ke kiri biar form login di kanan tetap fokus */
-  transform-origin: 35% 50%;
-  will-change: transform, opacity;
-}
-
-#pin-gate::before {
-  background-image:
-    /* Bintang putih terang */
-    radial-gradient(1.5px 1.5px at 12% 24%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 28% 72%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 45% 18%, rgba(255, 228, 230, 0.8) 50%, transparent 100%),
-    radial-gradient(1px 1px at 64% 82%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 78% 36%, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 88% 65%, rgba(254, 202, 202, 0.7) 50%, transparent 100%),
-    /* Bintik hitam / debu kosmik gelap */
-    radial-gradient(2.5px 2.5px at 18% 58%, rgba(0, 0, 0, 0.85) 50%, transparent 100%),
-    radial-gradient(3px 3px at 38% 42%, rgba(0, 0, 0, 0.75) 50%, transparent 100%),
-    radial-gradient(2px 2px at 56% 28%, rgba(0, 0, 0, 0.8) 50%, transparent 100%),
-    radial-gradient(3.5px 3.5px at 72% 68%, rgba(0, 0, 0, 0.7) 50%, transparent 100%),
-    radial-gradient(2.5px 2.5px at 91% 22%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
-  background-size: 360px 360px;
-  animation: spaceDrift 18s linear infinite;
-}
-
-#pin-gate::after {
-  background-image:
-    /* Bintang putih lapis kedua */
-    radial-gradient(1px 1px at 15% 80%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
-    radial-gradient(1.6px 1.6px at 34% 30%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 52% 62%, rgba(254, 202, 202, 0.75) 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 69% 16%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
-    radial-gradient(1px 1px at 84% 88%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
-    /* Bintik hitam / debu kosmik gelap lapis kedua */
-    radial-gradient(3px 3px at 22% 14%, rgba(0, 0, 0, 0.8) 50%, transparent 100%),
-    radial-gradient(2.5px 2.5px at 48% 85%, rgba(0, 0, 0, 0.75) 50%, transparent 100%),
-    radial-gradient(3.5px 3.5px at 62% 48%, rgba(0, 0, 0, 0.7) 50%, transparent 100%),
-    radial-gradient(2px 2px at 82% 40%, rgba(0, 0, 0, 0.85) 50%, transparent 100%);
-  background-size: 460px 460px;
-  animation: spaceDrift 18s linear -9s infinite;
-}
-
-@keyframes spaceDrift {
-  0% {
-    transform: scale(0.75);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.9;
-  }
-  80% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
 }
 
 #pin-gate.unlocked {
@@ -556,9 +497,9 @@ a.menu-card:hover,
   pointer-events: none;
 }
 
-/* Panel login di sisi kanan */
+/* Panel login di sisi kanan (di depan canvas) */
 #pin-gate .pin-card,
-#pin-gate > :not(style):not(script) {
+#pin-gate > :not(style):not(script):not(#pin-cosmic-bg) {
   position: relative;
   z-index: 1;
 }
@@ -815,11 +756,6 @@ a.menu-card:hover,
     align-items: center;
     justify-content: center;
     padding: 24px 16px;
-  }
-
-  #pin-gate::before,
-  #pin-gate::after {
-    transform-origin: 50% 50%;
   }
 
   .pin-logo-wrap {
