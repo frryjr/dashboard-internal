@@ -456,7 +456,7 @@ a.menu-card:hover,
 }
 
 /* =========================================================
-   6. PIN GATE OVERLAY (GLOSSY RED, RIGHT-ALIGNED LOGIN)
+   6. PIN GATE OVERLAY (RED COSMIC SPACE, RIGHT-ALIGNED LOGIN)
    ========================================================= */
 #pin-gate {
   --pin-count: 4; /* Ubah jadi 6 jika PIN lo 6 digit */
@@ -467,322 +467,87 @@ a.menu-card:hover,
   position: fixed;
   inset: 0;
   z-index: 9999;
+  overflow-x: hidden;
   overflow-y: auto;
-  /* Background merah glossy */
+
+  /* Background nebula merah gelap */
   background:
-    radial-gradient(circle at 82% 22%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 42%),
-    radial-gradient(circle at 18% 85%, rgba(255, 120, 120, 0.20) 0%, rgba(255, 120, 120, 0) 48%),
-    linear-gradient(135deg, #450a0a 0%, #991b1b 45%, #dc2626 78%, #7f1d1d 100%);
+    radial-gradient(circle at 32% 50%, rgba(220, 38, 38, 0.32) 0%, rgba(127, 29, 29, 0.15) 38%, rgba(10, 2, 2, 0) 70%),
+    radial-gradient(circle at 85% 20%, rgba(185, 28, 28, 0.25) 0%, rgba(0, 0, 0, 0) 45%),
+    linear-gradient(135deg, #090101 0%, #2a0404 42%, #5c0b0b 75%, #160202 100%);
+
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
   padding: 32px clamp(24px, 7vw, 110px);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Kilauan glossy diagonal di permukaan overlay */
-#pin-gate::before {
+/* Layer 1: Bintang putih + debu kosmik hitam (bergerak maju) */
+#pin-gate::before,
+#pin-gate::after {
   content: "";
   position: fixed;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0) 20%,
-    rgba(255, 255, 255, 0.09) 42%,
-    rgba(255, 255, 255, 0.16) 50%,
-    rgba(255, 255, 255, 0.05) 58%,
-    rgba(255, 255, 255, 0) 80%
-  );
+  inset: -20%;
   pointer-events: none;
   z-index: 0;
+  /* Titik pusat gerakan ditaruh agak ke kiri biar form login di kanan tetap fokus */
+  transform-origin: 35% 50%;
+  will-change: transform, opacity;
 }
 
-#pin-gate.unlocked {
-  opacity: 0;
-  transform: scale(1.03);
-  pointer-events: none;
+#pin-gate::before {
+  background-image:
+    /* Bintang putih terang */
+    radial-gradient(1.5px 1.5px at 12% 24%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 28% 72%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 45% 18%, rgba(255, 228, 230, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 64% 82%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 36%, rgba(255, 255, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 88% 65%, rgba(254, 202, 202, 0.7) 50%, transparent 100%),
+    /* Bintik hitam / debu kosmik gelap */
+    radial-gradient(2.5px 2.5px at 18% 58%, rgba(0, 0, 0, 0.85) 50%, transparent 100%),
+    radial-gradient(3px 3px at 38% 42%, rgba(0, 0, 0, 0.75) 50%, transparent 100%),
+    radial-gradient(2px 2px at 56% 28%, rgba(0, 0, 0, 0.8) 50%, transparent 100%),
+    radial-gradient(3.5px 3.5px at 72% 68%, rgba(0, 0, 0, 0.7) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 91% 22%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+  background-size: 360px 360px;
+  animation: spaceDrift 18s linear infinite;
 }
 
-/* Panel login di sisi kanan */
-#pin-gate .pin-card,
-#pin-gate > :not(style):not(script) {
-  position: relative;
-  z-index: 1;
+/* Layer 2: Delay setengah durasi biar loop maju ke depannya nggak putus */
+#pin-gate::after {
+  background-image:
+    radial-gradient(1px 1px at 15% 80%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 34% 30%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 52% 62%, rgba(254, 202, 202, 0.75) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 69% 16%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 84% 88%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+    /* Bintik hitam / debu kosmik gelap */
+    radial-gradient(3px 3px at 22% 14%, rgba(0, 0, 0, 0.8) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 48% 85%, rgba(0, 0, 0, 0.75) 50%, transparent 100%),
+    radial-gradient(3.5px 3.5px at 62% 48%, rgba(0, 0, 0, 0.7) 50%, transparent 100%),
+    radial-gradient(2px 2px at 82% 40%, rgba(0, 0, 0, 0.85) 50%, transparent 100%);
+  background-size: 460px 460px;
+  animation: spaceDrift 18s linear -9s infinite;
 }
 
-/* Kalau elemen anak #pin-gate tidak dibungkus .pin-card, tata rapi di sisi kanan */
-#pin-gate {
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.pin-logo-wrap {
-  position: relative;
-  width: 124px;
-  height: 124px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-  align-self: flex-end;
-  margin-right: calc((var(--pin-row-width) - 124px) / 2);
-}
-
-/* Ring Sonar Lapis 1 */
-.pin-logo-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  animation: sonarPulse 5.5s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
-}
-
-/* Ring Sonar Lapis 2 */
-.pin-logo-wrap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  animation: sonarPulse 5.5s cubic-bezier(0.25, 0.8, 0.25, 1) 2.75s infinite;
-  pointer-events: none;
-}
-
-.pin-logo-core {
-  position: relative;
-  width: 98px;
-  height: 98px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #1f2937 0%, #0a0a0a 70%);
-  color: #ffffff;
-  font-size: 44px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.35),
-    inset 0 1px 1px rgba(255, 255, 255, 0.28);
-  overflow: hidden;
-  animation: breatheCore 6s ease-in-out infinite;
-  transition: background-color 0.25s ease, transform 0.15s ease;
-  user-select: none;
-}
-
-/* Efek Shimmer / Kilauan Halus */
-.pin-logo-core::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -75%;
-  width: 50%;
-  height: 200%;
-  background: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.24) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transform: rotate(25deg);
-  animation: shimmerSweep 4.5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Micro-bounce pas ngetik PIN */
-.pin-logo-core.is-typing {
-  transform: scale(1.08);
-}
-
-/* State Loading */
-#pin-gate.is-loading .pin-logo-core {
-  animation: breatheCore 1.2s ease-in-out infinite;
-}
-#pin-gate.is-loading .pin-logo-ring,
-#pin-gate.is-loading .pin-logo-wrap::before {
-  animation-duration: 1.4s;
-}
-
-/* State Error */
-#pin-gate.is-error .pin-logo-core {
-  background: #450a0a;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(254, 202, 202, 0.45);
-}
-
-/* State Success */
-#pin-gate.is-success .pin-logo-core {
-  background: #15803d;
-  animation: none;
-  transform: scale(1.06);
-}
-
-@keyframes breatheCore {
-  0%, 100% {
-    scale: 1;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.28);
-  }
-  50% {
-    scale: 1.04;
-    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-  }
-}
-
-@keyframes sonarPulse {
+@keyframes spaceDrift {
   0% {
-    transform: scale(0.84);
-    opacity: 0.75;
-  }
-  100% {
-    transform: scale(1.36);
+    transform: scale(0.75);
     opacity: 0;
   }
-}
-
-@keyframes shimmerSweep {
-  0%, 65% {
-    left: -75%;
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.85;
   }
   100% {
-    left: 135%;
-  }
-}
-
-.pin-title {
-  width: var(--pin-row-width);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-  margin-bottom: 4px;
-  text-align: center;
-}
-
-.pin-subtitle {
-  width: var(--pin-row-width);
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.82);
-  margin-bottom: 18px;
-  text-align: center;
-}
-
-/* Pemilihan nama operator: lebar & tinggi disamakan dengan deretan PIN */
-#pin-gate select {
-  width: var(--pin-row-width);
-  height: 52px;
-  padding: 0 38px 0 14px;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background-color: rgba(255, 255, 255, 0.96);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  appearance: none;
-  -webkit-appearance: none;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0a0a0a;
-  outline: none;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
-}
-
-#pin-gate select:focus {
-  border-color: #ffffff;
-  background-color: #ffffff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.25);
-  transform: translateY(-1px);
-}
-
-.pin-inputs {
-  width: var(--pin-row-width);
-  display: flex;
-  justify-content: space-between;
-  gap: var(--pin-gap);
-}
-
-.pin-inputs.shake {
-  animation: pinShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-
-#pin-gate .pin-inputs input,
-#pin-gate .pin-box {
-  width: var(--pin-box-w) !important;
-  height: 54px !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  border-radius: 12px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.96);
-  text-align: center;
-  font-family: inherit;
-  font-size: 20px;
-  font-weight: 700;
-  color: #0a0a0a;
-  outline: none;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
-  -webkit-text-security: disc;
-}
-
-#pin-gate .pin-inputs input:focus,
-#pin-gate .pin-box:focus {
-  border-color: #ffffff;
-  background: #ffffff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.25);
-  transform: translateY(-2px);
-}
-
-#pin-gate.is-error .pin-inputs input,
-#pin-gate.is-error .pin-box,
-#pin-gate.is-error select {
-  border-color: #fecaca;
-  background: #fff5f5;
-}
-
-.pin-status {
-  width: var(--pin-row-width);
-  margin-top: 14px;
-  min-height: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
-  text-align: center;
-}
-
-#pin-gate.is-error .pin-status {
-  color: #fecaca;
-  font-weight: 600;
-}
-
-@keyframes pinShake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-7px); }
-  40%, 80% { transform: translateX(7px); }
-}
-
-/* Layar kecil / HP: balik ke tengah biar nyaman ditekan jempol */
-@media (max-width: 768px) {
-  #pin-gate {
-    align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
-  }
-
-  .pin-logo-wrap {
-    align-self: center;
-    margin-right: 0;
-    width: 108px;
-    height: 108px;
-  }
-
-  .pin-logo-core {
-    width: 86px;
-    height: 86px;
-    font-size: 38px;
+    transform: scale(1.65);
+    opacity: 0;
   }
 }
 
