@@ -6,484 +6,501 @@
   <title>Beranda — INTERNAL B2B</title>
   <link rel="stylesheet" href="assets/css/style.css?v=2" />
   <style>
-    /* Scoped Candycode Obsidian Aesthetic — aman dari bentrok style.css */
-    .cc-portal {
-      position: relative;
-      max-width: 1120px;
+    /* Scoped styling khusus Beranda biar nggak bentrok sama style.css */
+    .home-wrap {
+      max-width: 1040px;
       margin: 0 auto;
-      background-color: #070709;
-      color: #f4f4f6;
-      border: 1px solid #1e1e24;
-      border-radius: 22px;
-      padding: 36px 40px 32px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
 
-    /* Subtle Starfield Background */
-    .cc-portal::before {
+    .home-hero {
+      position: relative;
+      background-color: #ffffff;
+      background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    /* Gradasi tipis di kiri biar teks tetap super kontras di atas dot-grid */
+    .home-hero::before {
       content: "";
       position: absolute;
       inset: 0;
-      background-image:
-        radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.45), transparent),
-        radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.25), transparent),
-        radial-gradient(1.2px 1.2px at 44% 26%, rgba(255, 255, 255, 0.35), transparent),
-        radial-gradient(1px 1px at 67% 14%, rgba(255, 255, 255, 0.4), transparent),
-        radial-gradient(1.2px 1.2px at 82% 48%, rgba(255, 255, 255, 0.3), transparent),
-        radial-gradient(1px 1px at 91% 82%, rgba(255, 255, 255, 0.35), transparent),
-        radial-gradient(1px 1px at 18% 88%, rgba(255, 255, 255, 0.25), transparent),
-        radial-gradient(1px 1px at 56% 78%, rgba(255, 255, 255, 0.22), transparent);
-      background-size: 360px 360px;
-      opacity: 0.75;
+      background: linear-gradient(90deg, #ffffff 45%, rgba(255, 255, 255, 0.7) 100%);
       pointer-events: none;
     }
 
-    /* Ambient Glow di belakang kartu kanan */
-    .cc-portal::after {
-      content: "";
-      position: absolute;
-      top: 10%;
-      right: 4%;
-      width: 420px;
-      height: 420px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
-      pointer-events: none;
-    }
-
-    .cc-inner {
+    .home-hero > * {
       position: relative;
-      z-index: 2;
+      z-index: 1;
     }
 
-    /* Top Bar */
-    .cc-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 44px;
-    }
-
-    .cc-brand {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #f9a8d4 0%, #c4b5fd 50%, #6ee7b7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      user-select: none;
-    }
-
-    .cc-start-pill {
+    .home-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #ffffff;
-      color: #09090b;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.16s ease, opacity 0.16s ease;
-    }
-
-    .cc-start-pill:hover {
-      transform: translateY(-1px);
-      opacity: 0.92;
-    }
-
-    .cc-start-pill.is-copied {
-      background: #10b981;
-      color: #052e16;
-    }
-
-    /* Main Split Hero */
-    .cc-hero {
-      display: grid;
-      grid-template-columns: 1.05fr 1.15fr;
-      gap: 40px;
-      align-items: center;
-      margin-bottom: 44px;
-    }
-
-    /* Left Column */
-    .cc-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-
-    .cc-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #d4d4d8;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 6px 11px;
+      color: #111827;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .home-badge.is-offline {
+      color: #991b1b;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .home-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: nocPulse 2s infinite;
+    }
+
+    .home-badge.is-offline .home-dot {
+      background: #ef4444;
+      animation: nocPulseRed 1.5s infinite;
+    }
+
+    @keyframes nocPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes nocPulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .home-greeting {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      margin: 0 0 4px 0;
+    }
+
+    .home-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px 0;
+    }
+
+    .home-subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .home-clock-box {
+      text-align: right;
+      background: rgba(249, 250, 251, 0.92);
+      backdrop-filter: blur(4px);
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 250px;
+    }
+
+    .home-time-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .home-time {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .home-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .home-copy-btn:hover {
+      border-color: #111827;
+      color: #111827;
+    }
+
+    .home-copy-btn.is-copied {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .home-date {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .home-shift-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .home-shift {
+      font-size: 11px;
+      font-weight: 600;
+      color: #111827;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 3px 9px;
       border-radius: 6px;
     }
 
-    .cc-pill.is-offline {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.1);
-    }
-
-    .cc-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
-    }
-
-    .cc-pill.is-offline .cc-dot {
-      background: #ef4444;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
-    }
-
-    .cc-title {
-      font-size: clamp(32px, 4vw, 46px);
-      font-weight: 800;
-      line-height: 1.06;
-      letter-spacing: -0.035em;
-      color: #ffffff;
-      margin: 0 0 16px 0;
-    }
-
-    .cc-subtitle {
-      font-size: 14.5px;
-      color: #9ca3af;
-      line-height: 1.6;
-      margin: 0 0 28px 0;
-      max-width: 420px;
-    }
-
-    /* Clock & Shift Metadata Strip (ala "TRUSTED AT..." di kiri bawah) */
-    .cc-meta-box {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 18px;
-    }
-
-    .cc-meta-label {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #71717a;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .cc-clock-row {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .cc-time {
-      font-size: 24px;
-      font-weight: 700;
-      color: #ffffff;
+    .home-shift-rem {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
     }
 
-    .cc-date {
-      font-size: 12.5px;
-      color: #a1a1aa;
-    }
-
-    .cc-progress-track {
+    .home-progress-track {
       width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.1);
+      height: 4px;
+      background: #e5e7eb;
       border-radius: 999px;
-      margin-top: 12px;
+      margin-top: 8px;
       overflow: hidden;
     }
 
-    .cc-progress-fill {
+    .home-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #a1a1aa, #ffffff);
+      background: #111827;
       border-radius: 999px;
       transition: width 0.4s ease;
     }
 
-    /* Right Column — Signature Tilted Obsidian Cards */
-    .cc-deck {
+    .home-section-head {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 18px 0;
-      perspective: 1000px;
+      justify-content: space-between;
+      margin: 0 4px 14px 4px;
     }
 
-    .cc-card {
-      position: relative;
-      width: 195px;
-      min-height: 270px;
-      background: linear-gradient(160deg, #17171c 0%, #0b0b0e 65%, #070709 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-top-color: rgba(255, 255, 255, 0.28);
-      border-radius: 18px;
-      padding: 20px 18px 16px;
-      text-decoration: none;
-      color: #ffffff;
+    .home-section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+
+    .home-shortcut-hint {
+      font-size: 11.5px;
+      color: #6b7280;
+    }
+
+    .home-kbd {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #374151;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      line-height: 1.4;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .home-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: -12px 20px 40px rgba(0, 0, 0, 0.65);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.25s ease,
-                  box-shadow 0.25s ease;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    /* Efek tumpuk miring khas Candycode */
-    .cc-card:nth-child(1) {
-      transform: rotate(-6deg) translateY(8px);
-      z-index: 1;
+    .home-card:hover {
+      transform: translateY(-3px);
+      border-color: #111827;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.08);
     }
 
-    .cc-card:nth-child(2) {
-      margin-left: -26px;
-      transform: rotate(1deg) translateY(-8px);
-      z-index: 2;
-    }
-
-    .cc-card:nth-child(3) {
-      margin-left: -26px;
-      transform: rotate(7deg) translateY(10px);
-      z-index: 3;
-    }
-
-    .cc-card:hover {
-      transform: rotate(0deg) translateY(-14px) scale(1.04) !important;
-      z-index: 10 !important;
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 255, 255, 0.08);
-    }
-
-    .cc-card-head {
+    .home-card-top {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .home-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      display: flex;
       align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      justify-content: center;
+      color: #111827;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .cc-card-brand {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #e4e4e7;
-    }
-
-    .cc-kbd {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
-      font-weight: 700;
-      color: #a1a1aa;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 4px;
-      padding: 1px 6px;
-    }
-
-    .cc-card-body {
-      text-align: center;
-      padding: 18px 2px;
-    }
-
-    .cc-card-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 22px;
-      font-weight: 400;
-      letter-spacing: -0.02em;
+    .home-card:hover .home-icon {
+      background: #111827;
       color: #ffffff;
-      margin: 0 0 8px 0;
-      line-height: 1.15;
+      border-color: #111827;
     }
 
-    .cc-card-desc {
-      font-size: 11.5px;
-      color: #9ca3af;
-      line-height: 1.45;
-      margin: 0;
+    .home-tag-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
     }
 
-    .cc-recent-tag {
-      display: none;
-      margin-top: 8px;
+    .home-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5563;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 4px 9px;
+      border-radius: 6px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .cc-card.is-recent .cc-recent-tag {
+    .home-card:hover .home-tag {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .home-recent-pill {
+      display: none;
+      font-size: 10px;
+      font-weight: 600;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .home-card.is-recent .home-recent-pill {
       display: inline-block;
     }
 
-    .cc-card-foot {
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #71717a;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .home-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 6px 0;
     }
 
-    .cc-card:hover .cc-card-foot {
-      color: #e4e4e7;
+    .home-card p {
+      font-size: 13px;
+      color: #6b7280;
+      line-height: 1.55;
+      margin: 0 0 18px 0;
     }
 
-    /* Bottom Checklist Panel (Obsidian Glass) */
-    .cc-checklist {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 14px;
-      padding: 18px 20px;
-    }
-
-    .cc-checklist-head {
+    .home-card-foot {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #111827;
+      padding-top: 14px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .home-foot-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-arrow {
+      transition: transform 0.18s ease;
+    }
+
+    .home-card:hover .home-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Shift Routine Checklist */
+    .home-checklist {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .home-checklist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
     }
 
-    .cc-checklist-title {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
+    .home-checklist-title {
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #e4e4e7;
+      color: #111827;
       margin: 0;
     }
 
-    .cc-checklist-count {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10.5px;
-      color: #a1a1aa;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 3px 10px;
-      border-radius: 999px;
+    .home-checklist-sub {
+      font-size: 11.5px;
+      color: #6b7280;
+      margin: 2px 0 0 0;
     }
 
-    .cc-checklist-count.is-done {
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.4);
-      background: rgba(16, 185, 129, 0.1);
-    }
-
-    .cc-checklist-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    .cc-check-item {
+    .home-checklist-meta {
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .home-checklist-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #111827;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .home-checklist-count.is-done {
+      color: #065f46;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .home-checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .home-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
       cursor: pointer;
-      font-size: 12px;
-      color: #d4d4d8;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1f2937;
       user-select: none;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .cc-check-item:hover {
-      border-color: rgba(255, 255, 255, 0.25);
+    .home-check-item:hover {
+      border-color: #9ca3af;
+      background: #ffffff;
     }
 
-    .cc-check-item input[type="checkbox"] {
-      accent-color: #10b981;
+    .home-check-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #111827;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .cc-check-item.is-checked {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.3);
+    .home-check-item.is-checked {
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+      color: #9ca3af;
       text-decoration: line-through;
     }
 
-    /* Footer Micro Copy */
-    .cc-footer {
-      margin-top: 22px;
+    .home-note {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #52525b;
-    }
-
-    @media (max-width: 960px) {
-      .cc-hero {
-        grid-template-columns: 1fr;
-        gap: 32px;
-      }
-      .cc-checklist-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      gap: 12px;
+      background: #f9fafb;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 12.5px;
+      color: #4b5563;
+      line-height: 1.5;
     }
 
     @media (max-width: 640px) {
-      .cc-portal {
-        padding: 24px 18px;
+      .home-hero {
+        padding: 20px;
       }
-      .cc-deck {
-        flex-direction: column;
-        gap: 12px;
-      }
-      .cc-card,
-      .cc-card:nth-child(1),
-      .cc-card:nth-child(2),
-      .cc-card:nth-child(3) {
+      .home-clock-box {
         width: 100%;
-        min-height: 150px;
-        margin-left: 0;
-        transform: none;
+        text-align: left;
       }
-      .cc-checklist-grid {
+      .home-time-row,
+      .home-shift-row {
+        justify-content: flex-start;
+      }
+      .home-shortcut-hint {
+        display: none;
+      }
+      .home-checklist-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -494,123 +511,175 @@
     <div class="content">
       <div id="alertBox" class="alert"></div>
 
-      <div class="cc-portal">
-        <div class="cc-inner">
-          <!-- Top Bar -->
-          <header class="cc-topbar">
-            <div class="cc-brand">internal.b2b</div>
-            <button type="button" id="copyTimestampBtn" class="cc-start-pill" title="Salin Timestamp WIB">
-              <span>&#9889;</span>
-              <span id="copyBtnLabel">Copy WIB</span>
-            </button>
-          </header>
+      <div class="home-wrap">
+        <!-- Hero & Live Shift -->
+        <section class="home-hero">
+          <div>
+            <div id="networkBadge" class="home-badge">
+              <span class="home-dot"></span>
+              <span id="networkStatusText">NOC Operational Portal</span>
+            </div>
+            <p id="liveGreeting" class="home-greeting">Selamat bertugas,</p>
+            <h2 class="home-title">Portal Operasional Surveillance</h2>
+            <p class="home-subtitle">
+              Pilih modul Log Input di bawah atau navigasi cepat lewat sidebar.
+            </p>
+          </div>
 
-          <!-- Main Split Hero -->
-          <section class="cc-hero">
-            <!-- Left Side -->
+          <div class="home-clock-box">
+            <div class="home-time-row">
+              <div id="liveTime" class="home-time">--:--:-- WIB</div>
+              <button type="button" id="copyTimestampBtn" class="home-copy-btn" title="Salin timestamp (DD/MM/YYYY HH:mm:ss WIB)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                <span id="copyBtnLabel">Copy</span>
+              </button>
+            </div>
+            <div id="liveDate" class="home-date">Memuat tanggal...</div>
+            <div class="home-shift-row">
+              <span id="liveShift" class="home-shift">Mendeteksi shift...</span>
+              <span id="liveShiftRem" class="home-shift-rem">--j --m</span>
+            </div>
+            <div class="home-progress-track" title="Progres durasi shift berjalan">
+              <div id="shiftProgressFill" class="home-progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Modul Log Input -->
+        <div class="home-section-head">
+          <div class="home-section-label">Modul Log Input (3 Aktif)</div>
+          <div class="home-shortcut-hint">
+            Tekan <kbd class="home-kbd">1</kbd> <kbd class="home-kbd">2</kbd> <kbd class="home-kbd">3</kbd> untuk buka cepat
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <!-- Card 1 -->
+          <a href="pages/log-input/ticket.html" class="home-card" data-module="ticket" data-key="1">
             <div>
-              <div class="cc-badges">
-                <div id="networkBadge" class="cc-pill">
-                  <span class="cc-dot"></span>
-                  <span id="networkStatusText">NOC Operational</span>
+              <div class="home-card-top">
+                <div class="home-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                  </svg>
                 </div>
-                <div id="liveShiftBadge" class="cc-pill">Mendeteksi Shift...</div>
-              </div>
-
-              <h1 class="cc-title">Surveillance<br />Command Center</h1>
-              <p class="cc-subtitle">
-                <span id="liveGreeting">Selamat bertugas.</span> Pilih kartu modul di sebelah kanan atau tekan tombol <strong>1–3</strong> di keyboard untuk akses instan.
-              </p>
-
-              <div class="cc-meta-box">
-                <div class="cc-meta-label">
-                  <span>Waktu Operasional (WIB)</span>
-                  <span id="liveShiftRem">Sisa --j --m</span>
-                </div>
-                <div class="cc-clock-row">
-                  <div id="liveTime" class="cc-time">--:--:--</div>
-                  <div id="liveDate" class="cc-date">Memuat tanggal...</div>
-                </div>
-                <div class="cc-progress-track" title="Progres durasi shift 12 jam">
-                  <div id="shiftProgressFill" class="cc-progress-fill"></div>
+                <div class="home-tag-group">
+                  <span class="home-tag">01 • Ticketing</span>
+                  <span class="home-recent-pill">Terakhir dibuka</span>
                 </div>
               </div>
+              <h3>Ticket CTS/IPDM</h3>
+              <p>Quick Paste Broadcast, input tiket baru, dan update atau close tiket berstatus Open.</p>
             </div>
-
-            <!-- Right Side: 3 Tilted Obsidian Cards -->
-            <div class="cc-deck">
-              <a href="pages/log-input/ticket.html" class="cc-card" data-module="ticket" data-key="1">
-                <div class="cc-card-head">
-                  <span class="cc-card-brand">noc.ops</span>
-                  <kbd class="cc-kbd">1</kbd>
-                </div>
-                <div class="cc-card-body">
-                  <h3 class="cc-card-title">ticket</h3>
-                  <p class="cc-card-desc">Quick Paste Broadcast &amp; update tiket CTS/IPDM Open.</p>
-                  <span class="cc-recent-tag">● Terakhir dibuka</span>
-                </div>
-                <div class="cc-card-foot">MODUL/TICKET-CTS</div>
-              </a>
-
-              <a href="pages/log-input/cpaas.html" class="cc-card" data-module="cpaas" data-key="2">
-                <div class="cc-card-head">
-                  <span class="cc-card-brand">noc.ops</span>
-                  <kbd class="cc-kbd">2</kbd>
-                </div>
-                <div class="cc-card-body">
-                  <h3 class="cc-card-title">cpaas</h3>
-                  <p class="cc-card-desc">Log monitoring periode 24 Hours &amp; 7 Days terstruktur.</p>
-                  <span class="cc-recent-tag">● Terakhir dibuka</span>
-                </div>
-                <div class="cc-card-foot">MODUL/CPAAS-LOG</div>
-              </a>
-
-              <a href="pages/log-input/cloudx.html" class="cc-card" data-module="cloudx" data-key="3">
-                <div class="cc-card-head">
-                  <span class="cc-card-brand">noc.ops</span>
-                  <kbd class="cc-kbd">3</kbd>
-                </div>
-                <div class="cc-card-body">
-                  <h3 class="cc-card-title">cloudx</h3>
-                  <p class="cc-card-desc">Copas batch multi-baris Grafana ke sheet VPABX.</p>
-                  <span class="cc-recent-tag">● Terakhir dibuka</span>
-                </div>
-                <div class="cc-card-foot">MODUL/CLOUDX-VPABX</div>
-              </a>
+            <div class="home-card-foot">
+              <span>Buka Modul</span>
+              <div class="home-foot-right">
+                <kbd class="home-kbd">1</kbd>
+                <span class="home-arrow">&rarr;</span>
+              </div>
             </div>
-          </section>
+          </a>
 
-          <!-- Shift Routine Checklist (Auto-Reset) -->
-          <section class="cc-checklist">
-            <div class="cc-checklist-head">
-              <h3 class="cc-checklist-title">Shift Routine Checklist (Auto-Reset 06:30 &amp; 18:30)</h3>
-              <span id="checklistCount" class="cc-checklist-count">0/4 Selesai</span>
+          <!-- Card 2 -->
+          <a href="pages/log-input/cpaas.html" class="home-card" data-module="cpaas" data-key="2">
+            <div>
+              <div class="home-card-top">
+                <div class="home-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <path d="m19 9-5 5-4-4-3 3"/>
+                  </svg>
+                </div>
+                <div class="home-tag-group">
+                  <span class="home-tag">02 • Surveillance</span>
+                  <span class="home-recent-pill">Terakhir dibuka</span>
+                </div>
+              </div>
+              <h3>Laporan CPaaS</h3>
+              <p>Input log periode monitoring CPaaS 24 Hours dan 7 Days secara terstruktur.</p>
             </div>
-            <div class="cc-checklist-grid" id="shiftChecklistGrid">
-              <label class="cc-check-item">
-                <input type="checkbox" data-task="cpaas24" />
-                <span>CPaaS 24 Hours</span>
-              </label>
-              <label class="cc-check-item">
-                <input type="checkbox" data-task="cpaas7d" />
-                <span>CPaaS 7 Days</span>
-              </label>
-              <label class="cc-check-item">
-                <input type="checkbox" data-task="cloudx" />
-                <span>CloudX Grafana</span>
-              </label>
-              <label class="cc-check-item">
-                <input type="checkbox" data-task="ticket" />
-                <span>Cek Tiket Open</span>
-              </label>
+            <div class="home-card-foot">
+              <span>Buka Modul</span>
+              <div class="home-foot-right">
+                <kbd class="home-kbd">2</kbd>
+                <span class="home-arrow">&rarr;</span>
+              </div>
             </div>
-          </section>
+          </a>
 
-          <!-- Footer -->
-          <footer class="cc-footer">
-            <span>INTERNAL B2B • SURVEILLANCE PORTAL</span>
-            <span>TEKAN 1 / 2 / 3 UNTUK BUKA MODUL CEPAT</span>
-          </footer>
+          <!-- Card 3 -->
+          <a href="pages/log-input/cloudx.html" class="home-card" data-module="cloudx" data-key="3">
+            <div>
+              <div class="home-card-top">
+                <div class="home-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                  </svg>
+                </div>
+                <div class="home-tag-group">
+                  <span class="home-tag">03 • Batch Log</span>
+                  <span class="home-recent-pill">Terakhir dibuka</span>
+                </div>
+              </div>
+              <h3>CloudX Grafana</h3>
+              <p>Copas batch multi-baris langsung masuk dan terformat ke sheet CloudX VPABX.</p>
+            </div>
+            <div class="home-card-foot">
+              <span>Buka Modul</span>
+              <div class="home-foot-right">
+                <kbd class="home-kbd">3</kbd>
+                <span class="home-arrow">&rarr;</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Shift Routine Checklist (Auto-Reset per Shift) -->
+        <section class="home-checklist">
+          <div class="home-checklist-head">
+            <div>
+              <h3 class="home-checklist-title">Checklist Rutinitas Shift</h3>
+              <p class="home-checklist-sub">Otomatis reset setiap pergantian shift (06:30 &amp; 18:30 WIB).</p>
+            </div>
+            <div class="home-checklist-meta">
+              <span id="checklistCount" class="home-checklist-count">0/4 Selesai</span>
+            </div>
+          </div>
+
+          <div class="home-checklist-grid" id="shiftChecklistGrid">
+            <label class="home-check-item">
+              <input type="checkbox" data-task="cpaas24" />
+              <span>Input Laporan CPaaS 24 Hours</span>
+            </label>
+            <label class="home-check-item">
+              <input type="checkbox" data-task="cpaas7d" />
+              <span>Cek / Input Laporan CPaaS 7 Days</span>
+            </label>
+            <label class="home-check-item">
+              <input type="checkbox" data-task="cloudx" />
+              <span>Log Batch CloudX Grafana</span>
+            </label>
+            <label class="home-check-item">
+              <input type="checkbox" data-task="ticket" />
+              <span>Cek &amp; Update Tiket CTS/IPDM Open</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Info Footer -->
+        <div class="home-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>
+            <strong>Tips Cepat:</strong> Pastikan data sudah tersinkron sebelum pindah tab. Semua input dari modul di atas langsung terhubung ke spreadsheet backend.
+          </span>
         </div>
       </div>
     </div>
@@ -629,8 +698,11 @@
     function updateNetworkStatus() {
       const online = navigator.onLine;
       networkBadge.classList.toggle("is-offline", !online);
-      networkStatusText.textContent = online ? "NOC Operational" : "Offline • Cek Koneksi";
+      networkStatusText.textContent = online
+        ? "NOC Operational Portal"
+        : "Offline • Cek Koneksi";
     }
+
     window.addEventListener("online", updateNetworkStatus);
     window.addEventListener("offline", updateNetworkStatus);
     updateNetworkStatus();
@@ -638,14 +710,20 @@
     // 2. Helper Shift Key (Auto-Reset tiap 06:30 & 18:30)
     function getCurrentShiftKey(now) {
       const totalMinutes = now.getHours() * 60 + now.getMinutes();
-      const isDayShift = totalMinutes >= 390 && totalMinutes < 1110;
+      const isDayShift = totalMinutes >= 390 && totalMinutes < 1110; // 06:30 - 18:29
+
       const refDate = new Date(now);
-      if (!isDayShift && totalMinutes < 390) refDate.setDate(refDate.getDate() - 1);
+      // Jika jam 00:00 - 06:29, masih termasuk Shift Malam hari sebelumnya
+      if (!isDayShift && totalMinutes < 390) {
+        refDate.setDate(refDate.getDate() - 1);
+      }
 
       const yyyy = refDate.getFullYear();
       const mm = String(refDate.getMonth() + 1).padStart(2, "0");
       const dd = String(refDate.getDate()).padStart(2, "0");
-      return `noc_checklist_${yyyy}-${mm}-${dd}_${isDayShift ? "PAGI" : "MALAM"}`;
+      const shiftType = isDayShift ? "PAGI" : "MALAM";
+
+      return `noc_checklist_${yyyy}-${mm}-${dd}_${shiftType}`;
     }
 
     // 3. Shift Routine Checklist
@@ -656,31 +734,44 @@
     function updateChecklistCounter() {
       const total = checklistInputs.length;
       let checkedCount = 0;
+
       checklistInputs.forEach(cb => {
-        cb.closest(".cc-check-item").classList.toggle("is-checked", cb.checked);
+        const label = cb.closest(".home-check-item");
+        label.classList.toggle("is-checked", cb.checked);
         if (cb.checked) checkedCount++;
       });
-      const allDone = checkedCount === total;
-      checklistCountEl.textContent = allDone ? "✓ Semua Beres" : `${checkedCount}/${total} Selesai`;
-      checklistCountEl.classList.toggle("is-done", allDone);
+
+      checklistCountEl.textContent = `${checkedCount}/${total} Selesai`;
+      checklistCountEl.classList.toggle("is-done", checkedCount === total);
     }
 
     function loadShiftChecklist(shiftKey) {
       activeShiftKey = shiftKey;
       let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(shiftKey) || "{}"); } catch (e) {}
-      checklistInputs.forEach(cb => { cb.checked = Boolean(saved[cb.dataset.task]); });
+      try {
+        saved = JSON.parse(localStorage.getItem(shiftKey) || "{}");
+      } catch (e) {
+        saved = {};
+      }
+
+      checklistInputs.forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.task]);
+      });
+      updateChecklistCounter();
+    }
+
+    function saveShiftChecklist() {
+      if (!activeShiftKey) return;
+      const state = {};
+      checklistInputs.forEach(cb => {
+        state[cb.dataset.task] = cb.checked;
+      });
+      localStorage.setItem(activeShiftKey, JSON.stringify(state));
       updateChecklistCounter();
     }
 
     checklistInputs.forEach(cb => {
-      cb.addEventListener("change", () => {
-        if (!activeShiftKey) return;
-        const state = {};
-        checklistInputs.forEach(item => { state[item.dataset.task] = item.checked; });
-        localStorage.setItem(activeShiftKey, JSON.stringify(state));
-        updateChecklistCounter();
-      });
+      cb.addEventListener("change", saveShiftChecklist);
     });
 
     // 4. Clock, Greeting & Shift Progress
@@ -690,25 +781,119 @@
       const minutes = now.getMinutes();
 
       const timeStr = now.toLocaleTimeString("id-ID", {
-        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
       }).replace(/\./g, ":");
 
       const dateStr = now.toLocaleDateString("id-ID", {
-        weekday: "long", day: "numeric", month: "long", year: "numeric"
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
       });
 
-      let greeting = "Selamat malam.";
-      if (hours >= 5 && hours < 11) greeting = "Selamat pagi.";
-      else if (hours >= 11 && hours < 15) greeting = "Selamat siang.";
-      else if (hours >= 15 && hours < 18) greeting = "Selamat sore.";
+      let greeting = "Selamat Malam,";
+      if (hours >= 5 && hours < 11) greeting = "Selamat Pagi,";
+      else if (hours >= 11 && hours < 15) greeting = "Selamat Siang,";
+      else if (hours >= 15 && hours < 18) greeting = "Selamat Sore,";
 
       const totalMinutes = hours * 60 + minutes;
       const isDayShift = totalMinutes >= 390 && totalMinutes < 1110;
-      const elapsedMinutes = isDayShift
-        ? totalMinutes - 390
-        : (totalMinutes >= 1110 ? totalMinutes - 1110 : (1440 - 1110) + totalMinutes);
+
+      let elapsedMinutes = 0;
+      if (isDayShift) {
+        elapsedMinutes = totalMinutes - 390;
+      } else {
+        elapsedMinutes = totalMinutes >= 1110
+          ? totalMinutes - 1110
+          : (1440 - 1110) + totalMinutes;
+      }
 
       const remainingMinutes = Math.max(0, 720 - elapsedMinutes);
       const remHours = Math.floor(remainingMinutes / 60);
       const remMins = remainingMinutes % 60;
-      const progressPct = Math.min(100, Math.max(
+      const progressPct = Math.min(100, Math.max(0, (elapsedMinutes / 720) * 100));
+
+      document.getElementById("liveGreeting").textContent = greeting;
+      document.getElementById("liveTime").textContent = timeStr + " WIB";
+      document.getElementById("liveDate").textContent = dateStr;
+      document.getElementById("liveShift").textContent = isDayShift ? "Shift Pagi" : "Shift Malam";
+      document.getElementById("liveShiftRem").textContent = `Sisa ${remHours}j ${remMins}m`;
+      document.getElementById("shiftProgressFill").style.width = `${progressPct.toFixed(1)}%`;
+
+      // Cek pergantian shift otomatis buat reset checklist
+      const currentShiftKey = getCurrentShiftKey(now);
+      if (currentShiftKey !== activeShiftKey) {
+        loadShiftChecklist(currentShiftKey);
+      }
+    }
+
+    // 5. 1-Click Copy Timestamp (DD/MM/YYYY HH:mm:ss WIB)
+    const copyBtn = document.getElementById("copyTimestampBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    let copyTimer = null;
+
+    copyBtn.addEventListener("click", async () => {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const formatted = `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss} WIB`;
+
+      try {
+        await navigator.clipboard.writeText(formatted);
+        copyBtn.classList.add("is-copied");
+        copyBtnLabel.textContent = "Tersalin";
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          copyBtnLabel.textContent = "Copy";
+        }, 1600);
+      } catch (err) {
+        copyBtnLabel.textContent = "Gagal";
+      }
+    });
+
+    // 6. Track modul terakhir dibuka & keyboard shortcut 1-3
+    const LAST_MODULE_KEY = "noc_last_opened_module";
+    const cards = document.querySelectorAll(".home-card[data-module]");
+
+    function highlightLastModule() {
+      const lastMod = localStorage.getItem(LAST_MODULE_KEY);
+      if (!lastMod) return;
+      cards.forEach(card => {
+        if (card.dataset.module === lastMod) {
+          card.classList.add("is-recent");
+        }
+      });
+    }
+
+    cards.forEach(card => {
+      card.addEventListener("click", () => {
+        localStorage.setItem(LAST_MODULE_KEY, card.dataset.module);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable) return;
+
+      const targetCard = document.querySelector(`.home-card[data-key="${e.key}"]`);
+      if (targetCard) {
+        localStorage.setItem(LAST_MODULE_KEY, targetCard.dataset.module);
+        window.location.href = targetCard.getAttribute("href");
+      }
+    });
+
+    updateClockAndShift();
+    setInterval(updateClockAndShift, 1000);
+    highlightLastModule();
+  </script>
+</body>
+</html>
