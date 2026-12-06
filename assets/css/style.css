@@ -551,6 +551,294 @@ a.menu-card:hover,
   }
 }
 
+#pin-gate.unlocked {
+opacity: 0;
+transform: scale(1.03);
+pointer-events: none;
+}
+
+/* Panel login di sisi kanan */
+#pin-gate .pin-card,
+#pin-gate > :not(style):not(script) {
+position: relative;
+z-index: 1;
+}
+
+/* Kalau elemen anak #pin-gate tidak dibungkus .pin-card, tata rapi di sisi kanan */
+#pin-gate {
+flex-direction: column;
+align-items: flex-end;
+justify-content: center;
+}
+
+.pin-logo-wrap {
+position: relative;
+width: 124px;
+height: 124px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-bottom: 20px;
+align-self: flex-end;
+margin-right: calc((var(--pin-row-width) - 124px) / 2);
+}
+
+/* Ring Sonar Lapis 1 */
+.pin-logo-ring {
+position: absolute;
+inset: 0;
+border-radius: 50%;
+border: 1.5px solid rgba(255, 255, 255, 0.35);
+animation: sonarPulse 5.5s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+/* Ring Sonar Lapis 2 */
+.pin-logo-wrap::before {
+content: "";
+position: absolute;
+inset: 0;
+border-radius: 50%;
+border: 1.5px solid rgba(255, 255, 255, 0.22);
+animation: sonarPulse 5.5s cubic-bezier(0.25, 0.8, 0.25, 1) 2.75s infinite;
+pointer-events: none;
+}
+
+.pin-logo-core {
+position: relative;
+width: 98px;
+height: 98px;
+border-radius: 50%;
+background: linear-gradient(145deg, #1f2937 0%, #0a0a0a 70%);
+color: #ffffff;
+font-size: 44px;
+font-weight: 700;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow:
+0 14px 32px rgba(0, 0, 0, 0.35),
+inset 0 1px 1px rgba(255, 255, 255, 0.28);
+overflow: hidden;
+animation: breatheCore 6s ease-in-out infinite;
+transition: background-color 0.25s ease, transform 0.15s ease;
+user-select: none;
+}
+
+/* Efek Shimmer / Kilauan Halus */
+.pin-logo-core::after {
+content: "";
+position: absolute;
+top: -50%;
+left: -75%;
+width: 50%;
+height: 200%;
+background: linear-gradient(
+to right,
+rgba(255, 255, 255, 0) 0%,
+rgba(255, 255, 255, 0.24) 50%,
+rgba(255, 255, 255, 0) 100%
+);
+transform: rotate(25deg);
+animation: shimmerSweep 4.5s ease-in-out infinite;
+pointer-events: none;
+}
+
+/* Micro-bounce pas ngetik PIN */
+.pin-logo-core.is-typing {
+transform: scale(1.08);
+}
+
+/* State Loading */
+#pin-gate.is-loading .pin-logo-core {
+animation: breatheCore 1.2s ease-in-out infinite;
+}
+#pin-gate.is-loading .pin-logo-ring,
+#pin-gate.is-loading .pin-logo-wrap::before {
+animation-duration: 1.4s;
+}
+
+/* State Error */
+#pin-gate.is-error .pin-logo-core {
+background: #450a0a;
+box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(254, 202, 202, 0.45);
+}
+
+/* State Success */
+#pin-gate.is-success .pin-logo-core {
+background: #15803d;
+animation: none;
+transform: scale(1.06);
+}
+
+@keyframes breatheCore {
+0%, 100% {
+scale: 1;
+box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+}
+50% {
+scale: 1.04;
+box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+}
+
+@keyframes sonarPulse {
+0% {
+transform: scale(0.84);
+opacity: 0.75;
+}
+100% {
+transform: scale(1.36);
+opacity: 0;
+}
+}
+
+@keyframes shimmerSweep {
+0%, 65% {
+left: -75%;
+}
+100% {
+left: 135%;
+}
+}
+
+.pin-title {
+width: var(--pin-row-width);
+font-size: 20px;
+font-weight: 700;
+letter-spacing: -0.02em;
+color: #ffffff;
+margin-bottom: 4px;
+text-align: center;
+}
+
+.pin-subtitle {
+width: var(--pin-row-width);
+font-size: 13px;
+color: rgba(255, 255, 255, 0.82);
+margin-bottom: 18px;
+text-align: center;
+}
+
+/* Pemilihan nama operator: lebar & tinggi disamakan dengan deretan PIN */
+#pin-gate select {
+width: var(--pin-row-width);
+height: 52px;
+padding: 0 38px 0 14px;
+margin-bottom: 12px;
+border-radius: 12px;
+border: 1.5px solid rgba(255, 255, 255, 0.28);
+background-color: rgba(255, 255, 255, 0.96);
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+background-repeat: no-repeat;
+background-position: right 12px center;
+appearance: none;
+-webkit-appearance: none;
+font-family: inherit;
+font-size: 14px;
+font-weight: 600;
+color: #0a0a0a;
+outline: none;
+cursor: pointer;
+box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+#pin-gate select:focus {
+border-color: #ffffff;
+background-color: #ffffff;
+box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.25);
+transform: translateY(-1px);
+}
+
+.pin-inputs {
+width: var(--pin-row-width);
+display: flex;
+justify-content: space-between;
+gap: var(--pin-gap);
+}
+
+.pin-inputs.shake {
+animation: pinShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+#pin-gate .pin-inputs input,
+#pin-gate .pin-box {
+width: var(--pin-box-w) !important;
+height: 54px !important;
+padding: 0 !important;
+box-sizing: border-box;
+border-radius: 12px;
+border: 1.5px solid rgba(255, 255, 255, 0.28);
+background: rgba(255, 255, 255, 0.96);
+text-align: center;
+font-family: inherit;
+font-size: 20px;
+font-weight: 700;
+color: #0a0a0a;
+outline: none;
+box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+-webkit-text-security: disc;
+}
+
+#pin-gate .pin-inputs input:focus,
+#pin-gate .pin-box:focus {
+border-color: #ffffff;
+background: #ffffff;
+box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.25);
+transform: translateY(-2px);
+}
+
+#pin-gate.is-error .pin-inputs input,
+#pin-gate.is-error .pin-box,
+#pin-gate.is-error select {
+border-color: #fecaca;
+background: #fff5f5;
+}
+
+.pin-status {
+width: var(--pin-row-width);
+margin-top: 14px;
+min-height: 20px;
+font-size: 13px;
+font-weight: 500;
+color: rgba(255, 255, 255, 0.88);
+text-align: center;
+}
+
+#pin-gate.is-error .pin-status {
+color: #fecaca;
+font-weight: 600;
+}
+
+@keyframes pinShake {
+0%, 100% { transform: translateX(0); }
+20%, 60% { transform: translateX(-7px); }
+40%, 80% { transform: translateX(7px); }
+}
+
+/* Layar kecil / HP: balik ke tengah biar nyaman ditekan jempol */
+@media (max-width: 768px) {
+#pin-gate {
+align-items: center;
+justify-content: center;
+padding: 24px 16px;
+}
+
+.pin-logo-wrap {
+align-self: center;
+margin-right: 0;
+width: 108px;
+height: 108px;
+}
+
+.pin-logo-core {
+width: 86px;
+height: 86px;
+font-size: 38px;
+}
+}
+
 /* =========================================================
    7. RESPONSIVE (LAYAR KECIL / HP)
    ========================================================= */
