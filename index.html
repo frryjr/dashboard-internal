@@ -57,6 +57,13 @@
       padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .home-badge.is-offline {
+      color: #991b1b;
+      background: #fef2f2;
+      border-color: #fecaca;
     }
 
     .home-dot {
@@ -67,10 +74,21 @@
       animation: nocPulse 2s infinite;
     }
 
+    .home-badge.is-offline .home-dot {
+      background: #ef4444;
+      animation: nocPulseRed 1.5s infinite;
+    }
+
     @keyframes nocPulse {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
       70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes nocPulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
     .home-greeting {
@@ -102,7 +120,14 @@
       border: 1px solid #e5e7eb;
       border-radius: 12px;
       padding: 14px 18px;
-      min-width: 240px;
+      min-width: 250px;
+    }
+
+    .home-time-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .home-time {
@@ -111,6 +136,32 @@
       color: #111827;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.01em;
+    }
+
+    .home-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .home-copy-btn:hover {
+      border-color: #111827;
+      color: #111827;
+    }
+
+    .home-copy-btn.is-copied {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
     }
 
     .home-date {
@@ -326,6 +377,101 @@
       transform: translateX(4px);
     }
 
+    /* Shift Routine Checklist */
+    .home-checklist {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .home-checklist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .home-checklist-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+    }
+
+    .home-checklist-sub {
+      font-size: 11.5px;
+      color: #6b7280;
+      margin: 2px 0 0 0;
+    }
+
+    .home-checklist-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-checklist-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #111827;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .home-checklist-count.is-done {
+      color: #065f46;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .home-checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .home-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1f2937;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .home-check-item:hover {
+      border-color: #9ca3af;
+      background: #ffffff;
+    }
+
+    .home-check-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #111827;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .home-check-item.is-checked {
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+      color: #9ca3af;
+      text-decoration: line-through;
+    }
+
     .home-note {
       display: flex;
       align-items: center;
@@ -347,11 +493,15 @@
         width: 100%;
         text-align: left;
       }
+      .home-time-row,
       .home-shift-row {
         justify-content: flex-start;
       }
       .home-shortcut-hint {
         display: none;
+      }
+      .home-checklist-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -365,9 +515,9 @@
         <!-- Hero & Live Shift -->
         <section class="home-hero">
           <div>
-            <div class="home-badge">
+            <div id="networkBadge" class="home-badge">
               <span class="home-dot"></span>
-              NOC Operational Portal
+              <span id="networkStatusText">NOC Operational Portal</span>
             </div>
             <p id="liveGreeting" class="home-greeting">Selamat bertugas,</p>
             <h2 class="home-title">Portal Operasional Surveillance</h2>
@@ -377,7 +527,16 @@
           </div>
 
           <div class="home-clock-box">
-            <div id="liveTime" class="home-time">--:--:-- WIB</div>
+            <div class="home-time-row">
+              <div id="liveTime" class="home-time">--:--:-- WIB</div>
+              <button type="button" id="copyTimestampBtn" class="home-copy-btn" title="Salin timestamp (DD/MM/YYYY HH:mm:ss WIB)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                <span id="copyBtnLabel">Copy</span>
+              </button>
+            </div>
             <div id="liveDate" class="home-date">Memuat tanggal...</div>
             <div class="home-shift-row">
               <span id="liveShift" class="home-shift">Mendeteksi shift...</span>
@@ -479,6 +638,38 @@
           </a>
         </div>
 
+        <!-- Shift Routine Checklist (Auto-Reset per Shift) -->
+        <section class="home-checklist">
+          <div class="home-checklist-head">
+            <div>
+              <h3 class="home-checklist-title">Checklist Rutinitas Shift</h3>
+              <p class="home-checklist-sub">Otomatis reset setiap pergantian shift (06:30 &amp; 18:30 WIB).</p>
+            </div>
+            <div class="home-checklist-meta">
+              <span id="checklistCount" class="home-checklist-count">0/4 Selesai</span>
+            </div>
+          </div>
+
+          <div class="home-checklist-grid" id="shiftChecklistGrid">
+            <label class="home-check-item">
+              <input type="checkbox" data-task="cpaas24" />
+              <span>Input Laporan CPaaS 24 Hours</span>
+            </label>
+            <label class="home-check-item">
+              <input type="checkbox" data-task="cpaas7d" />
+              <span>Cek / Input Laporan CPaaS 7 Days</span>
+            </label>
+            <label class="home-check-item">
+              <input type="checkbox" data-task="cloudx" />
+              <span>Log Batch CloudX Grafana</span>
+            </label>
+            <label class="home-check-item">
+              <input type="checkbox" data-task="ticket" />
+              <span>Cek &amp; Update Tiket CTS/IPDM Open</span>
+            </label>
+          </div>
+        </section>
+
         <!-- Info Footer -->
         <div class="home-note">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
@@ -500,6 +691,90 @@
   <script>
     renderLayout("Beranda", "home");
 
+    // 1. Deteksi Online / Offline
+    const networkBadge = document.getElementById("networkBadge");
+    const networkStatusText = document.getElementById("networkStatusText");
+
+    function updateNetworkStatus() {
+      const online = navigator.onLine;
+      networkBadge.classList.toggle("is-offline", !online);
+      networkStatusText.textContent = online
+        ? "NOC Operational Portal"
+        : "Offline • Cek Koneksi";
+    }
+
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    // 2. Helper Shift Key (Auto-Reset tiap 06:30 & 18:30)
+    function getCurrentShiftKey(now) {
+      const totalMinutes = now.getHours() * 60 + now.getMinutes();
+      const isDayShift = totalMinutes >= 390 && totalMinutes < 1110; // 06:30 - 18:29
+
+      const refDate = new Date(now);
+      // Jika jam 00:00 - 06:29, masih termasuk Shift Malam hari sebelumnya
+      if (!isDayShift && totalMinutes < 390) {
+        refDate.setDate(refDate.getDate() - 1);
+      }
+
+      const yyyy = refDate.getFullYear();
+      const mm = String(refDate.getMonth() + 1).padStart(2, "0");
+      const dd = String(refDate.getDate()).padStart(2, "0");
+      const shiftType = isDayShift ? "PAGI" : "MALAM";
+
+      return `noc_checklist_${yyyy}-${mm}-${dd}_${shiftType}`;
+    }
+
+    // 3. Shift Routine Checklist
+    const checklistInputs = document.querySelectorAll("#shiftChecklistGrid input[type='checkbox']");
+    const checklistCountEl = document.getElementById("checklistCount");
+    let activeShiftKey = "";
+
+    function updateChecklistCounter() {
+      const total = checklistInputs.length;
+      let checkedCount = 0;
+
+      checklistInputs.forEach(cb => {
+        const label = cb.closest(".home-check-item");
+        label.classList.toggle("is-checked", cb.checked);
+        if (cb.checked) checkedCount++;
+      });
+
+      checklistCountEl.textContent = `${checkedCount}/${total} Selesai`;
+      checklistCountEl.classList.toggle("is-done", checkedCount === total);
+    }
+
+    function loadShiftChecklist(shiftKey) {
+      activeShiftKey = shiftKey;
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(shiftKey) || "{}");
+      } catch (e) {
+        saved = {};
+      }
+
+      checklistInputs.forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.task]);
+      });
+      updateChecklistCounter();
+    }
+
+    function saveShiftChecklist() {
+      if (!activeShiftKey) return;
+      const state = {};
+      checklistInputs.forEach(cb => {
+        state[cb.dataset.task] = cb.checked;
+      });
+      localStorage.setItem(activeShiftKey, JSON.stringify(state));
+      updateChecklistCounter();
+    }
+
+    checklistInputs.forEach(cb => {
+      cb.addEventListener("change", saveShiftChecklist);
+    });
+
+    // 4. Clock, Greeting & Shift Progress
     function updateClockAndShift() {
       const now = new Date();
       const hours = now.getHours();
@@ -519,15 +794,13 @@
         year: "numeric"
       });
 
-      // Sapaan dinamis
       let greeting = "Selamat Malam,";
       if (hours >= 5 && hours < 11) greeting = "Selamat Pagi,";
       else if (hours >= 11 && hours < 15) greeting = "Selamat Siang,";
       else if (hours >= 15 && hours < 18) greeting = "Selamat Sore,";
 
-      // Hitung shift & progress bar (12 jam = 720 menit)
       const totalMinutes = hours * 60 + minutes;
-      const isDayShift = totalMinutes >= 390 && totalMinutes < 1110; // 06:30 - 18:30
+      const isDayShift = totalMinutes >= 390 && totalMinutes < 1110;
 
       let elapsedMinutes = 0;
       if (isDayShift) {
@@ -543,17 +816,50 @@
       const remMins = remainingMinutes % 60;
       const progressPct = Math.min(100, Math.max(0, (elapsedMinutes / 720) * 100));
 
-      const shiftLabel = isDayShift ? "Shift Pagi" : "Shift Malam";
-
       document.getElementById("liveGreeting").textContent = greeting;
       document.getElementById("liveTime").textContent = timeStr + " WIB";
       document.getElementById("liveDate").textContent = dateStr;
-      document.getElementById("liveShift").textContent = shiftLabel;
+      document.getElementById("liveShift").textContent = isDayShift ? "Shift Pagi" : "Shift Malam";
       document.getElementById("liveShiftRem").textContent = `Sisa ${remHours}j ${remMins}m`;
       document.getElementById("shiftProgressFill").style.width = `${progressPct.toFixed(1)}%`;
+
+      // Cek pergantian shift otomatis buat reset checklist
+      const currentShiftKey = getCurrentShiftKey(now);
+      if (currentShiftKey !== activeShiftKey) {
+        loadShiftChecklist(currentShiftKey);
+      }
     }
 
-    // Track modul terakhir dibuka & keyboard shortcut 1-3
+    // 5. 1-Click Copy Timestamp (DD/MM/YYYY HH:mm:ss WIB)
+    const copyBtn = document.getElementById("copyTimestampBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    let copyTimer = null;
+
+    copyBtn.addEventListener("click", async () => {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const formatted = `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss} WIB`;
+
+      try {
+        await navigator.clipboard.writeText(formatted);
+        copyBtn.classList.add("is-copied");
+        copyBtnLabel.textContent = "Tersalin";
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          copyBtnLabel.textContent = "Copy";
+        }, 1600);
+      } catch (err) {
+        copyBtnLabel.textContent = "Gagal";
+      }
+    });
+
+    // 6. Track modul terakhir dibuka & keyboard shortcut 1-3
     const LAST_MODULE_KEY = "noc_last_opened_module";
     const cards = document.querySelectorAll(".home-card[data-module]");
 
